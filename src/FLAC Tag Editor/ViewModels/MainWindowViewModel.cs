@@ -187,6 +187,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     public MainWindowViewModel()
     {
         _textSearchReplaceService = new DesignTimeTextSearchReplaceService();
+        WindowLayout = new MainWindowLayoutViewModel();
         ColumnSettings = new TrackGridColumnSettingsViewModel();
         Grouping = new TrackGridGroupingViewModel(hasTracks: () => HasDisplayedTracks);
         DetailPane = new DetailPaneLayoutViewModel();
@@ -269,6 +270,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         _customTagDefinitionService = customTagDefinitionService ?? throw new ArgumentNullException(nameof(customTagDefinitionService));
         _audioPlayerService = audioPlayerService ?? throw new ArgumentNullException(nameof(audioPlayerService));
 
+        WindowLayout = new MainWindowLayoutViewModel(_appSettingsService, message => StatusMessage = message);
         ColumnSettings = new TrackGridColumnSettingsViewModel(_appSettingsService, message => StatusMessage = message);
         Grouping = new TrackGridGroupingViewModel(
             appSettingsService: _appSettingsService,
@@ -296,6 +298,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     public ObservableCollection<TrackItemViewModel> DisplayedTracks { get; } = new();
 
     public BulkObservableCollection<TrackItemViewModel> SelectedTracks { get; } = new();
+
+    public MainWindowLayoutViewModel WindowLayout { get; }
 
     public SearchReplaceViewModel SearchReplace { get; }
 
@@ -426,6 +430,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     /// </summary>
     public void FlushPendingSavesSync()
     {
+        WindowLayout.FlushPendingSaveSync();
         ColumnSettings.FlushPendingSaveSync();
         Grouping.FlushPendingSaveSync();
         DetailPane.FlushPendingSaveSync();
@@ -1177,6 +1182,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
 
     private async Task LoadInitialSettingsAsync(CancellationToken cancellationToken)
     {
+        await WindowLayout.LoadAsync(cancellationToken);
         await CustomTagCatalog.LoadAsync(cancellationToken);
         await ColumnSettings.LoadAsync(cancellationToken);
         await Grouping.LoadAsync(cancellationToken);
@@ -2491,6 +2497,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         _settingsLoadCts?.Dispose();
         _settingsLoadCts = null;
 
+        WindowLayout.Dispose();
         ColumnSettings.Dispose();
         Grouping.Dispose();
         DetailPane.Dispose();

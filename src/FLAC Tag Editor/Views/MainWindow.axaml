@@ -16,12 +16,14 @@
         MinWidth="{DynamicResource MainWindowMinWidth}"
         MinHeight="{DynamicResource MainWindowMinHeight}"
         CanResize="{DynamicResource MainWindowCanResize}"
+        WindowState="{DynamicResource MainWindowDefaultState}"
         Background="{DynamicResource MainWindowBackgroundColor}"
         WindowDecorations="{DynamicResource MainWindowDecorations}"
         WindowStartupLocation="{DynamicResource MainWindowStartupLocation}"
         BorderBrush="{DynamicResource MainWindowBorderColor}"
         Topmost="{DynamicResource MainWindowTopmost}"
-        views:WindowClosingBehavior.CloseGuard="{Binding}">
+        views:WindowClosingBehavior.CloseGuard="{Binding}"
+        views:WindowPlacementBehavior.Layout="{Binding WindowLayout}">
 
     <Window.KeyBindings>
         <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveSelectedCommand}"/>
@@ -328,9 +330,11 @@
                             Margin="{DynamicResource ToolbarSeparatorMargin}"
                             VerticalAlignment="Center"/>
 
+                    <!-- Phase 7 Step 7-1: 将来復活させる可能性があるためバインディング定義を維持したまま非表示化（DataGrid 右クリック・Ctrl+V 貼り付けは有効） -->
                     <Button Content="{DynamicResource PasteTsvButtonText}"
                             Command="{Binding #TracksDataGrid.(views:DataGridPasteBehavior.TriggerPasteCommand)}"
-                            ToolTip.Tip="{DynamicResource PasteTsvToolTip}"/>
+                            ToolTip.Tip="{DynamicResource PasteTsvToolTip}"
+                            IsVisible="False"/>
                     <ToggleButton Content="{DynamicResource SearchReplaceButtonText}"
                                   IsChecked="{Binding SearchReplace.IsOpen, Mode=OneWay}"
                                   Command="{Binding SearchReplace.ToggleBarCommand}"
@@ -739,6 +743,7 @@
                         DataContext="{Binding SearchReplace}"
                         x:DataType="vm:SearchReplaceViewModel"
                         IsVisible="{Binding IsOpen}"
+                        KeyboardNavigation.TabNavigation="Local"
                         Background="{DynamicResource SearchBarBackgroundColor}"
                         BorderBrush="{DynamicResource MainWindowBorderColor}"
                         BorderThickness="{DynamicResource BottomBorderThickness}">
@@ -751,6 +756,7 @@
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
                               ColumnSpacing="{DynamicResource SmallItemSpacing}">
                             <ToggleButton Grid.Column="0"
+                                          TabIndex="13"
                                           Content="{DynamicResource SearchToggleReplaceExpandText}"
                                           Classes="search-option"
                                           IsChecked="{Binding IsReplaceVisible, Mode=OneWay}"
@@ -758,6 +764,7 @@
                                           ToolTip.Tip="{DynamicResource SearchToggleReplaceToolTip}"/>
 
                             <TextBox Grid.Column="1"
+                                     TabIndex="1"
                                      Text="{Binding SearchPattern, Mode=TwoWay}"
                                      PlaceholderText="{DynamicResource SearchInputPlaceholder}"
                                      MinWidth="{DynamicResource SearchInputMinWidth}"
@@ -778,6 +785,7 @@
                             </TextBox>
 
                             <Button Grid.Column="2"
+                                    TabIndex="5"
                                     Content="{DynamicResource SearchPreviousButtonText}"
                                     Command="{Binding FindPreviousCommand}"
                                     Width="{DynamicResource SearchNavButtonWidth}"
@@ -787,6 +795,7 @@
                                     ToolTip.Tip="{DynamicResource SearchPreviousToolTip}"/>
 
                             <Button Grid.Column="3"
+                                    TabIndex="6"
                                     Content="{DynamicResource SearchNextButtonText}"
                                     Command="{Binding FindNextCommand}"
                                     Width="{DynamicResource SearchNavButtonWidth}"
@@ -796,6 +805,7 @@
                                     ToolTip.Tip="{DynamicResource SearchNextToolTip}"/>
 
                             <Button Grid.Column="4"
+                                    TabIndex="14"
                                     Content="{DynamicResource SearchCloseButtonText}"
                                     Command="{Binding CloseCommand}"
                                     Width="{DynamicResource SearchCloseButtonWidth}"
@@ -810,6 +820,7 @@
                               ColumnDefinitions="*,Auto,Auto"
                               ColumnSpacing="{DynamicResource SmallItemSpacing}">
                             <TextBox Grid.Column="0"
+                                     TabIndex="2"
                                      Text="{Binding ReplacementText, Mode=TwoWay}"
                                      PlaceholderText="{DynamicResource ReplaceInputPlaceholder}"
                                      MinWidth="{DynamicResource SearchInputMinWidth}"
@@ -825,6 +836,7 @@
                             </TextBox>
 
                             <Button Grid.Column="1"
+                                    TabIndex="3"
                                     Content="{DynamicResource SearchReplaceSelectedText}"
                                     Command="{Binding ReplaceSelectedCommand}"
                                     Padding="{DynamicResource SearchOptionPadding}"
@@ -833,6 +845,7 @@
                                     ToolTip.Tip="{DynamicResource SearchReplaceSelectedToolTip}"/>
 
                             <Button Grid.Column="2"
+                                    TabIndex="4"
                                     Content="{DynamicResource SearchReplaceAllText}"
                                     Command="{Binding ReplaceAllCommand}"
                                     Padding="{DynamicResource SearchOptionPadding}"
@@ -849,6 +862,7 @@
                                        ItemSpacing="{DynamicResource SmallItemSpacing}"
                                        LineSpacing="{DynamicResource SmallItemSpacing}">
                                 <ComboBox ItemsSource="{Binding TargetOptions}"
+                                          TabIndex="7"
                                           SelectedItem="{Binding SelectedTargetOption, Mode=TwoWay}"
                                           Width="{DynamicResource SearchTargetComboWidth}"
                                           FontSize="{DynamicResource LabelFontSize}"
@@ -864,21 +878,25 @@
                                 </ComboBox>
 
                                 <ToggleButton Content="{DynamicResource SearchRegexButtonText}"
+                                              TabIndex="8"
                                               Classes="search-option"
                                               IsChecked="{Binding UseRegex, Mode=TwoWay}"
                                               ToolTip.Tip="{DynamicResource SearchRegexToolTip}"/>
 
                                 <ToggleButton Content="{DynamicResource SearchCaseButtonText}"
+                                              TabIndex="9"
                                               Classes="search-option"
                                               IsChecked="{Binding IsCaseSensitive, Mode=TwoWay}"
                                               ToolTip.Tip="{DynamicResource SearchCaseToolTip}"/>
 
                                 <ToggleButton Content="{DynamicResource SearchFilterButtonText}"
+                                              TabIndex="10"
                                               Classes="search-option"
                                               IsChecked="{Binding FilterMatchingOnly, Mode=TwoWay}"
                                               ToolTip.Tip="{DynamicResource SearchFilterToolTip}"/>
 
                                 <CheckBox Content="{DynamicResource SearchPreserveExtensionText}"
+                                          TabIndex="11"
                                           IsVisible="{Binding IsReplaceVisible}"
                                           IsChecked="{Binding PreserveFileExtension, Mode=TwoWay}"
                                           IsEnabled="{Binding ShowPreserveExtensionOption}"
@@ -887,6 +905,7 @@
                                           ToolTip.Tip="{DynamicResource SearchPreserveExtensionToolTip}"/>
 
                                 <ToggleButton Content="{DynamicResource SearchPreviewToggleText}"
+                                              TabIndex="12"
                                               IsVisible="{Binding IsReplaceVisible}"
                                               Classes="search-option"
                                               IsChecked="{Binding IsPreviewVisible, Mode=OneWay}"

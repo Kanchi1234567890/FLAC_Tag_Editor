@@ -9,6 +9,7 @@ namespace FLAC_Tag_Editor.Models;
 /// </summary>
 public sealed class AppSettings
 {
+    public MainWindowSettings MainWindow { get; set; } = MainWindowSettings.CreateDefault();
     public TrackGridSettings TrackGrid { get; set; } = new();
     public DetailPaneSettings DetailPane { get; set; } = new();
     public AudioPlayerSettings AudioPlayer { get; set; } = new();
@@ -21,11 +22,59 @@ public sealed class AppSettings
     {
         return new AppSettings
         {
+            MainWindow = MainWindowSettings.CreateDefault(),
             TrackGrid = TrackGridSettings.CreateDefault(),
             DetailPane = DetailPaneSettings.CreateDefault(),
             AudioPlayer = AudioPlayerSettings.CreateDefault(),
             ReplayGain = ReplayGainSettings.CreateDefault()
         };
+    }
+}
+
+/// <summary>
+/// メインウィンドウの表示状態・通常表示時サイズの永続化設定モデル。
+/// </summary>
+public sealed class MainWindowSettings
+{
+    public const double DefaultWidth = 1280.0;
+    public const double DefaultHeight = 760.0;
+    public const double MinWidth = 900.0;
+    public const double MinHeight = 540.0;
+    public const double MaxDimension = 10000.0;
+    public const bool DefaultIsMaximized = true;
+
+    public double Width { get; set; } = DefaultWidth;
+    public double Height { get; set; } = DefaultHeight;
+    public bool IsMaximized { get; set; } = DefaultIsMaximized;
+
+    public static MainWindowSettings CreateDefault()
+    {
+        return new MainWindowSettings
+        {
+            Width = DefaultWidth,
+            Height = DefaultHeight,
+            IsMaximized = DefaultIsMaximized
+        };
+    }
+
+    public static double ClampWidth(double width)
+    {
+        if (!double.IsFinite(width))
+        {
+            return DefaultWidth;
+        }
+
+        return Math.Clamp(Math.Round(width), MinWidth, MaxDimension);
+    }
+
+    public static double ClampHeight(double height)
+    {
+        if (!double.IsFinite(height))
+        {
+            return DefaultHeight;
+        }
+
+        return Math.Clamp(Math.Round(height), MinHeight, MaxDimension);
     }
 }
 
