@@ -25,4 +25,9 @@ public interface IDialogService
     /// ReplayGain 計算ダイアログをモーダル表示し、適用確定時は計算結果と保存オプション、キャンセル時は null を返す。
     /// </summary>
     Task<ReplayGainDialogResult?> ShowReplayGainAsync(ReplayGainDialogContext context);
+
+    /// <summary>
+    /// タグを用いたファイル名の一括置換ダイアログをモーダル表示し、適用確定時は変更エントリ一覧、キャンセル時は null を返す。
+    /// </summary>
+    Task<FilenameFormatDialogResult?> ShowFilenameFormatReplaceAsync(FilenameFormatDialogContext context);
 }

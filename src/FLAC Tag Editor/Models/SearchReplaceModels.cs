@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace FLAC_Tag_Editor.Models;
 
@@ -65,11 +66,22 @@ public sealed record FileNameValidationResult(bool IsValid, string? ErrorMessage
 }
 
 /// <summary>
-/// Windows 環境の FLAC ファイル名に関するドメイン検証ルール。
+/// ファイル名重複・既存ファイル衝突判定用の 1 トラック分の位置スナップショット。
+/// </summary>
+public sealed record TrackFileLocationSnapshot(
+    string OriginalFilePath,
+    string DirectoryPath,
+    string CurrentFileName);
+
+/// <summary>
+/// Windows 環境の FLAC ファイル名に関するドメイン検証および衝突検出ルール。
 /// </summary>
 public static class FlacFileNameValidator
 {
-    private const string RequiredFlacExtension = ".flac";
+    public const string RequiredFlacExtension = ".flac";
+    public const string DuplicateFileNameWarning = "同一フォルダ内に同名のファイルが重複します。";
+    public const string ExistingFileConflictWarning = "同名の別ファイルがフォルダ内に既に存在します。";
+
     private const int MaxFileNameLength = 255;
 
     private static readonly char[] AdditionalInvalidFileNameChars = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
@@ -128,6 +140,64 @@ public static class FlacFileNameValidator
         }
 
         return FileNameValidationResult.Valid;
+    }
+
+    /// <summary>
+    /// 全読み込み済みトラックと変更予定ファイル名マップから、同一フォルダ内重複およびディスク上の未読み込み既存ファイルとの衝突を検出する。
+    /// </summary>
+    public static Dictionary<string, string> DetectConflicts(
+        IReadOnlyList<TrackFileLocationSnapshot> allTracks,
+        IReadOnlyDictionary<string, string> proposedFileNamesByOriginalPath,
+        Func<string, bool>? fileExists = null)
+    {
+        ArgumentNullException.ThrowIfNull(allTracks);
+        ArgumentNullException.ThrowIfNull(proposedFileNamesByOriginalPath);
+
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (proposedFileNamesByOriginalPath.Count == 0)
+        {
+            return result;
+        }
+
+        var checkFileExists = fileExists ?? File.Exists;
+        var loadedOriginalPaths = new HashSet<string>(
+            allTracks.Select(track => track.OriginalFilePath),
+            StringComparer.OrdinalIgnoreCase);
+
+        var targetPathCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var proposedTargetPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var track in allTracks)
+        {
+            var effectiveFileName = proposedFileNamesByOriginalPath.TryGetValue(track.OriginalFilePath, out var proposed)
+                ? proposed
+                : track.CurrentFileName;
+            var targetPath = Path.Combine(track.DirectoryPath, effectiveFileName);
+            targetPathCounts[targetPath] = targetPathCounts.GetValueOrDefault(targetPath) + 1;
+
+            if (proposedFileNamesByOriginalPath.ContainsKey(track.OriginalFilePath))
+            {
+                proposedTargetPaths[track.OriginalFilePath] = targetPath;
+            }
+        }
+
+        foreach (var (trackFilePath, targetPath) in proposedTargetPaths)
+        {
+            if (targetPathCounts.GetValueOrDefault(targetPath) > 1)
+            {
+                result[trackFilePath] = DuplicateFileNameWarning;
+                continue;
+            }
+
+            if (!string.Equals(trackFilePath, targetPath, StringComparison.OrdinalIgnoreCase)
+                && !loadedOriginalPaths.Contains(targetPath)
+                && checkFileExists(targetPath))
+            {
+                result[trackFilePath] = ExistingFileConflictWarning;
+            }
+        }
+
+        return result;
     }
 }
 

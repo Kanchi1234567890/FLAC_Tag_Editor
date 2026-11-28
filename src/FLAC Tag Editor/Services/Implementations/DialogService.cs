@@ -19,15 +19,18 @@ public sealed class DialogService : IDialogService
     private readonly IReplayGainService _replayGainService;
     private readonly IFileDialogService _fileDialogService;
     private readonly IAppSettingsService _appSettingsService;
+    private readonly IFilenameFormatPresetService _filenameFormatPresetService;
 
     public DialogService(
         IReplayGainService replayGainService,
         IFileDialogService fileDialogService,
-        IAppSettingsService appSettingsService)
+        IAppSettingsService appSettingsService,
+        IFilenameFormatPresetService filenameFormatPresetService)
     {
         _replayGainService = replayGainService ?? throw new ArgumentNullException(nameof(replayGainService));
         _fileDialogService = fileDialogService ?? throw new ArgumentNullException(nameof(fileDialogService));
         _appSettingsService = appSettingsService ?? throw new ArgumentNullException(nameof(appSettingsService));
+        _filenameFormatPresetService = filenameFormatPresetService ?? throw new ArgumentNullException(nameof(filenameFormatPresetService));
     }
 
     public async Task<UnsavedChangesAction> ConfirmUnsavedChangesAsync(UnsavedChangesPromptContext context)
@@ -126,6 +129,40 @@ public sealed class DialogService : IDialogService
         try
         {
             return await dialog.ShowDialog<ReplayGainDialogResult?>(owner);
+        }
+        finally
+        {
+            viewModel.CloseRequested -= OnCloseRequested;
+        }
+    }
+
+    public async Task<FilenameFormatDialogResult?> ShowFilenameFormatReplaceAsync(FilenameFormatDialogContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var owner = GetMainWindow();
+        if (owner is null)
+        {
+            return null;
+        }
+
+        var viewModel = new FilenameFormatDialogViewModel(context, _filenameFormatPresetService);
+        await viewModel.LoadPresetsAsync();
+
+        var dialog = new FilenameFormatDialog
+        {
+            DataContext = viewModel
+        };
+
+        void OnCloseRequested(FilenameFormatDialogResult? result)
+        {
+            dialog.Close(result);
+        }
+
+        viewModel.CloseRequested += OnCloseRequested;
+        try
+        {
+            return await dialog.ShowDialog<FilenameFormatDialogResult?>(owner);
         }
         finally
         {

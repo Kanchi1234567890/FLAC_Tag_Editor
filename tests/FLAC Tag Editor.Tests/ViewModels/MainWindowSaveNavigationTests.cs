@@ -303,6 +303,9 @@ public sealed class MainWindowSaveNavigationTests
 
         public Task<ReplayGainDialogResult?> ShowReplayGainAsync(ReplayGainDialogContext context) =>
             Task.FromResult<ReplayGainDialogResult?>(null);
+
+        public Task<FilenameFormatDialogResult?> ShowFilenameFormatReplaceAsync(FilenameFormatDialogContext context) =>
+            Task.FromResult<FilenameFormatDialogResult?>(null);
     }
 
     private sealed class FakeArtworkService : IArtworkService

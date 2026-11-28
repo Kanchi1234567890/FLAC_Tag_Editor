@@ -16,8 +16,6 @@ namespace FLAC_Tag_Editor.ViewModels;
 /// </summary>
 public sealed partial class SearchReplaceViewModel : ViewModelBase
 {
-    private const string DuplicateFileNameWarning = "同一フォルダ内に同名のファイルが重複します。";
-    private const string ExistingFileConflictWarning = "同名の別ファイルがフォルダ内に既に存在します。";
     private const string RegexTimeoutErrorMessage = "正規表現の検索がタイムアウトしました。パターンを見直してください。";
     private const string CustomTagAllDisplayName = "独自タグ (すべて)";
     private const string CustomTagOptionPrefix = "独自タグ: ";
@@ -841,50 +839,15 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
         IReadOnlyList<TrackItemViewModel> allTracks,
         Dictionary<string, string> proposedFileNamesByTrackPath)
     {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (proposedFileNamesByTrackPath.Count == 0)
         {
-            return result;
+            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
 
-        var loadedOriginalPaths = new HashSet<string>(
-            allTracks.Select(track => track.FilePath),
-            StringComparer.OrdinalIgnoreCase);
-
-        var targetPathCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        var proposedTargetPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var track in allTracks)
-        {
-            var effectiveFileName = proposedFileNamesByTrackPath.TryGetValue(track.FilePath, out var proposed)
-                ? proposed
-                : track.FileName;
-            var targetPath = Path.Combine(track.DirectoryPath, effectiveFileName);
-            targetPathCounts[targetPath] = targetPathCounts.GetValueOrDefault(targetPath) + 1;
-
-            if (proposedFileNamesByTrackPath.ContainsKey(track.FilePath))
-            {
-                proposedTargetPaths[track.FilePath] = targetPath;
-            }
-        }
-
-        foreach (var (trackFilePath, targetPath) in proposedTargetPaths)
-        {
-            if (targetPathCounts.GetValueOrDefault(targetPath) > 1)
-            {
-                result[trackFilePath] = DuplicateFileNameWarning;
-                continue;
-            }
-
-            if (!string.Equals(trackFilePath, targetPath, StringComparison.OrdinalIgnoreCase)
-                && !loadedOriginalPaths.Contains(targetPath)
-                && File.Exists(targetPath))
-            {
-                result[trackFilePath] = ExistingFileConflictWarning;
-            }
-        }
-
-        return result;
+        var snapshots = allTracks
+            .Select(track => new TrackFileLocationSnapshot(track.FilePath, track.DirectoryPath, track.FileName))
+            .ToList();
+        return FlacFileNameValidator.DetectConflicts(snapshots, proposedFileNamesByTrackPath);
     }
 
     private void ClearPreviewItems()

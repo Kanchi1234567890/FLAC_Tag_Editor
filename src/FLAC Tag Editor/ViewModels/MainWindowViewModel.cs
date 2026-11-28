@@ -111,6 +111,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     [NotifyCanExecuteChangedFor(nameof(CalculateReplayGainSelectedCommand))]
     [NotifyCanExecuteChangedFor(nameof(ClearSelectedReplayGainCommand))]
     [NotifyCanExecuteChangedFor(nameof(ClearAllReplayGainCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenFilenameFormatReplaceCommand))]
     private bool _isLoading;
 
     [ObservableProperty]
@@ -139,6 +140,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     [NotifyCanExecuteChangedFor(nameof(CalculateReplayGainSelectedCommand))]
     [NotifyCanExecuteChangedFor(nameof(ClearSelectedReplayGainCommand))]
     [NotifyCanExecuteChangedFor(nameof(ClearAllReplayGainCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenFilenameFormatReplaceCommand))]
     private bool _isSaving;
 
     [ObservableProperty]
@@ -167,6 +169,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     [NotifyCanExecuteChangedFor(nameof(CalculateReplayGainSelectedCommand))]
     [NotifyCanExecuteChangedFor(nameof(ClearSelectedReplayGainCommand))]
     [NotifyCanExecuteChangedFor(nameof(ClearAllReplayGainCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenFilenameFormatReplaceCommand))]
     private bool _isArtworkLoading;
 
     [ObservableProperty]
@@ -406,6 +409,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
 
     private bool CanClearAllReplayGain => !IsBusy && Tracks.Any(t => t.HasReplayGainTags);
 
+    private bool CanOpenFilenameFormatReplace => !IsBusy && HasTracks;
+
     public async Task<bool> ConfirmCloseAsync()
     {
         if (IsSaving)
@@ -487,6 +492,74 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         else
         {
             StatusMessage = $"独自タグ定義を更新しました（{CustomTagCatalog.Definitions.Count} 件）";
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpenFilenameFormatReplace))]
+    private async Task OpenFilenameFormatReplaceAsync()
+    {
+        if (_dialogService is null || IsBusy || Tracks.Count == 0)
+        {
+            return;
+        }
+
+        var allInputs = Tracks.Select(t => t.ToFilenameFormatInput()).ToList();
+        var selectedPaths = GetSelectedTracksSnapshot().Select(t => t.FilePath).ToList();
+        var context = new FilenameFormatDialogContext(
+            AllTracks: allInputs,
+            SelectedTrackPaths: selectedPaths,
+            PreferSelectedTracks: HasMultipleSelectedTracks,
+            CustomTagDefinitions: CustomTagCatalog.GetSnapshot());
+
+        var dialogResult = await _dialogService.ShowFilenameFormatReplaceAsync(context);
+        if (dialogResult is null)
+        {
+            return;
+        }
+
+        var tracksByPath = new Dictionary<string, TrackItemViewModel>(StringComparer.OrdinalIgnoreCase);
+        foreach (var track in Tracks)
+        {
+            tracksByPath.TryAdd(track.FilePath, track);
+        }
+
+        var appliedCount = 0;
+        _isBatchUpdatingTracks = true;
+        try
+        {
+            foreach (var entry in dialogResult.Replacements)
+            {
+                if (tracksByPath.TryGetValue(entry.OriginalFilePath, out var track)
+                    && track.ApplyFormattedFileName(entry.NewFileName))
+                {
+                    appliedCount++;
+                }
+            }
+        }
+        finally
+        {
+            _isBatchUpdatingTracks = false;
+        }
+
+        RefreshDirtyState();
+        if (SearchReplace.IsOpen)
+        {
+            SearchReplace.RefreshResults(notifyFilter: true);
+        }
+
+        if (appliedCount > 0)
+        {
+            StatusMessage = dialogResult.SkippedWarningCount > 0
+                ? $"{appliedCount} 件のファイル名を書式置換しました（警告 {dialogResult.SkippedWarningCount} 件スキップ・未保存）"
+                : $"{appliedCount} 件のファイル名を書式置換しました（未保存）";
+        }
+        else if (dialogResult.SkippedWarningCount > 0)
+        {
+            StatusMessage = $"警告のためファイル名の置換はすべてスキップされました（{dialogResult.SkippedWarningCount} 件）";
+        }
+        else
+        {
+            StatusMessage = "書式置換によるファイル名の変更はありませんでした";
         }
     }
 
@@ -1953,6 +2026,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         ClearTrackListCommand.NotifyCanExecuteChanged();
         CalculateReplayGainCommand.NotifyCanExecuteChanged();
         ClearAllReplayGainCommand.NotifyCanExecuteChanged();
+        OpenFilenameFormatReplaceCommand.NotifyCanExecuteChanged();
         UpdateSelectionDerivedState();
         SearchReplace.NotifyCommandStates();
     }
