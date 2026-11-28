@@ -804,7 +804,11 @@ public sealed partial class TrackGridColumnSettingsViewModel : ViewModelBase, ID
             {
                 var trackGridSnapshot = BuildTrackGridSettingsSnapshot();
                 await _appSettingsService
-                    .UpdateAsync(settings => settings.TrackGrid = trackGridSnapshot, CancellationToken.None)
+                    .UpdateAsync(settings =>
+                    {
+                        settings.TrackGrid ??= TrackGridSettings.CreateDefault();
+                        settings.TrackGrid.Columns = trackGridSnapshot.Columns;
+                    }, CancellationToken.None)
                     .ConfigureAwait(false);
             }
             catch (Exception ex)

@@ -85,12 +85,14 @@ public sealed class AudioPlayerSettings
 /// </summary>
 public sealed class TrackGridSettings
 {
+    public string GroupBy { get; set; } = TrackGridGroupingKey.NoneSettingKey;
     public List<TrackGridColumnSettings> Columns { get; set; } = [];
 
     public static TrackGridSettings CreateDefault()
     {
         return new TrackGridSettings
         {
+            GroupBy = TrackGridGroupingKey.NoneSettingKey,
             Columns = TrackGridColumnKindExtensions.AllDefinitions
                 .Select(def => new TrackGridColumnSettings
                 {

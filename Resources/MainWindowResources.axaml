@@ -71,6 +71,12 @@
     <SolidColorBrush x:Key="PlayerStatusPausedBorderColor" Color="#88FFC857"/>
     <SolidColorBrush x:Key="ReplayGainReadyBadgeBackgroundColor" Color="#3381C784"/>
     <SolidColorBrush x:Key="ReplayGainErrorBadgeBackgroundColor" Color="#33FF6B6B"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderBackgroundColor" Color="#FF262A33"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderHoverBackgroundColor" Color="#FF2E3440"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderBorderColor" Color="#FF3B4252"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderForegroundColor" Color="#FFE6ECF5"/>
+    <SolidColorBrush x:Key="ToolbarActiveButtonBackgroundColor" Color="#FF2B4C7E"/>
+    <SolidColorBrush x:Key="ToolbarActiveButtonBorderColor" Color="#FF78B7FF"/>
 
     <!-- Player Vector Icons (24x24 closed paths) -->
     <StreamGeometry x:Key="PlayerPlayIconGeometry">M8,5.14V19.14L19,12.14L8,5.14Z</StreamGeometry>
@@ -119,6 +125,8 @@
     <x:Double x:Key="ColumnChooserFlyoutMaxHeight">480</x:Double>
     <x:Double x:Key="ColumnChooserDividerHeight">1</x:Double>
     <x:Double x:Key="ColumnChooserItemSpacing">4</x:Double>
+    <x:Double x:Key="GroupingFlyoutMinWidth">210</x:Double>
+    <x:Double x:Key="TrackGridGroupHeaderMinHeight">30</x:Double>
     <x:Double x:Key="DetailFieldChooserFlyoutMinWidth">230</x:Double>
     <x:Double x:Key="DetailFieldChooserFlyoutMaxHeight">520</x:Double>
     <x:Double x:Key="CustomTagManagerDialogWidth">620</x:Double>
@@ -268,6 +276,17 @@
     <x:String x:Key="ResetColumnsButtonText">既定に戻す</x:String>
     <x:String x:Key="ResetColumnsToolTip">列の表示・並び順・幅を既定の状態に戻します</x:String>
     <x:String x:Key="ColumnsContextMenuText">表示列</x:String>
+    <x:String x:Key="GroupingButtonToolTip">トラック一覧のグループ化表示を切り替え（settings.toml に自動保存）</x:String>
+    <x:String x:Key="GroupingFlyoutTitleText">グループ化基準</x:String>
+    <x:String x:Key="GroupingExpandAllButtonText">すべて展開</x:String>
+    <x:String x:Key="GroupingExpandAllToolTip">折りたたまれているすべてのグループを展開します</x:String>
+    <x:String x:Key="GroupingCollapseAllButtonText">すべて折りたたみ</x:String>
+    <x:String x:Key="GroupingCollapseAllToolTip">表示中のすべてのグループを折りたたみます</x:String>
+    <x:String x:Key="GroupingRefreshButtonText">グループを再整理</x:String>
+    <x:String x:Key="GroupingRefreshToolTip">編集中のタグ内容を反映してグループ構成を再整理します</x:String>
+    <x:String x:Key="GroupingContextMenuText">グループ化</x:String>
+    <x:String x:Key="GroupingCriteriaContextMenuText">グループ基準</x:String>
+    <x:String x:Key="TrackGridGroupItemCountFormat">({0} 件)</x:String>
     <x:String x:Key="AddArtworkContextMenuText">アートワークを追加...</x:String>
     <x:String x:Key="SyncArtworksContextMenuText">選択中へアートワーク構成を同期</x:String>
     <x:String x:Key="ClearAllArtworksContextMenuText">アートワークをすべて削除</x:String>

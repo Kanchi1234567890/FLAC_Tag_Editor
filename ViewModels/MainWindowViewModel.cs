@@ -188,6 +188,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     {
         _textSearchReplaceService = new DesignTimeTextSearchReplaceService();
         ColumnSettings = new TrackGridColumnSettingsViewModel();
+        Grouping = new TrackGridGroupingViewModel(hasTracks: () => HasDisplayedTracks);
         DetailPane = new DetailPaneLayoutViewModel();
         CustomTagCatalog = new CustomTagCatalogViewModel(
             initialDefinitions:
@@ -269,6 +270,10 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         _audioPlayerService = audioPlayerService ?? throw new ArgumentNullException(nameof(audioPlayerService));
 
         ColumnSettings = new TrackGridColumnSettingsViewModel(_appSettingsService, message => StatusMessage = message);
+        Grouping = new TrackGridGroupingViewModel(
+            appSettingsService: _appSettingsService,
+            hasTracks: () => HasDisplayedTracks,
+            reportStatus: message => StatusMessage = message);
         DetailPane = new DetailPaneLayoutViewModel(_appSettingsService, message => StatusMessage = message);
         CustomTagCatalog = new CustomTagCatalogViewModel(_customTagDefinitionService, message => StatusMessage = message);
         CustomTagCatalog.DefinitionsChanged += OnCustomTagDefinitionsChanged;
@@ -295,6 +300,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     public SearchReplaceViewModel SearchReplace { get; }
 
     public TrackGridColumnSettingsViewModel ColumnSettings { get; }
+
+    public TrackGridGroupingViewModel Grouping { get; }
 
     public DetailPaneLayoutViewModel DetailPane { get; }
 
@@ -420,6 +427,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     public void FlushPendingSavesSync()
     {
         ColumnSettings.FlushPendingSaveSync();
+        Grouping.FlushPendingSaveSync();
         DetailPane.FlushPendingSaveSync();
         CustomTagCatalog.FlushPendingSaveSync();
         AudioPlayer.FlushPendingSaveSync();
@@ -1171,6 +1179,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     {
         await CustomTagCatalog.LoadAsync(cancellationToken);
         await ColumnSettings.LoadAsync(cancellationToken);
+        await Grouping.LoadAsync(cancellationToken);
         await DetailPane.LoadAsync(cancellationToken);
         await AudioPlayer.LoadAsync(cancellationToken);
     }
@@ -1293,6 +1302,11 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
             }
 
             RefreshDirtyState();
+            if (savedTrackItemsByOriginalPath.Count > 0)
+            {
+                Grouping.RequestRefresh();
+            }
+
             SearchReplace.RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
             if (SearchReplace.IsOpen)
             {
@@ -1356,6 +1370,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         }
 
         RefreshDirtyState();
+        Grouping.RequestRefresh();
         SearchReplace.RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
         if (SearchReplace.IsOpen)
         {
@@ -1390,6 +1405,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         }
 
         RefreshDirtyState();
+        Grouping.RequestRefresh();
         SearchReplace.RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
         if (SearchReplace.IsOpen)
         {
@@ -1758,6 +1774,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         OnPropertyChanged(nameof(HasDisplayedTracks));
         OnPropertyChanged(nameof(IsFilterEmpty));
         OnPropertyChanged(nameof(TrackCountText));
+        Grouping.NotifyTracksChanged();
     }
 
     private void CancelNonSavingOperations()
@@ -2113,6 +2130,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         OnPropertyChanged(nameof(TrackCountText));
         SearchReplace.NotifyCommandStates();
         AudioPlayer.NotifyExternalContextChanged();
+        Grouping.NotifyTracksChanged();
     }
 
     private void ValidateDuplicateFileNames()
@@ -2474,6 +2492,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         _settingsLoadCts = null;
 
         ColumnSettings.Dispose();
+        Grouping.Dispose();
         DetailPane.Dispose();
         CustomTagCatalog.Dispose();
         AudioPlayer.Dispose();

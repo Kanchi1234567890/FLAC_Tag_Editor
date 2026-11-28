@@ -234,6 +234,30 @@
             <Setter Property="Background" Value="{DynamicResource PlayerStatusPausedBackgroundColor}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource PlayerStatusPausedBorderColor}"/>
         </Style>
+        <Style Selector="Button.toolbar-toggle-active.active">
+            <Setter Property="Background" Value="{DynamicResource ToolbarActiveButtonBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ToolbarActiveButtonBorderColor}"/>
+        </Style>
+        <Style Selector="DataGrid#TracksDataGrid DataGridRowGroupHeader">
+            <Setter Property="Background" Value="{DynamicResource TrackGridGroupHeaderBackgroundColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TrackGridGroupHeaderForegroundColor}"/>
+            <Setter Property="MinHeight" Value="{DynamicResource TrackGridGroupHeaderMinHeight}"/>
+            <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="IsPropertyNameVisible" Value="False"/>
+            <Setter Property="IsItemCountVisible" Value="True"/>
+            <Setter Property="ItemCountFormat" Value="{StaticResource TrackGridGroupItemCountFormat}"/>
+        </Style>
+        <Style Selector="DataGrid#TracksDataGrid DataGridRowGroupHeader:pointerover">
+            <Setter Property="Background" Value="{DynamicResource TrackGridGroupHeaderHoverBackgroundColor}"/>
+        </Style>
+        <Style Selector="DataGrid#TracksDataGrid DataGridRowGroupHeader /template/ TextBlock#PART_ItemCountElement">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+        <Style Selector="DataGrid#TracksDataGrid DataGridRowGroupHeader /template/ Rectangle#PART_BottomGridLine">
+            <Setter Property="Fill" Value="{DynamicResource TrackGridGroupHeaderBorderColor}"/>
+        </Style>
     </Window.Styles>
 
     <Design.DataContext>
@@ -382,6 +406,61 @@
                                     <Button Content="{DynamicResource ResetColumnsButtonText}"
                                             Command="{Binding ColumnSettings.ResetColumnsCommand}"
                                             ToolTip.Tip="{DynamicResource ResetColumnsToolTip}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            MinHeight="{DynamicResource CompactButtonMinHeight}"
+                                            Padding="{DynamicResource CompactButtonPadding}"
+                                            FontSize="{DynamicResource LabelFontSize}"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Content="{Binding Grouping.ToolbarButtonText}"
+                            Classes="toolbar-toggle-active"
+                            Classes.active="{Binding Grouping.IsGrouped}"
+                            ToolTip.Tip="{DynamicResource GroupingButtonToolTip}">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel MinWidth="{DynamicResource GroupingFlyoutMinWidth}"
+                                            Margin="{DynamicResource ColumnChooserFlyoutPadding}"
+                                            Spacing="{DynamicResource ColumnChooserItemSpacing}">
+                                    <TextBlock Text="{DynamicResource GroupingFlyoutTitleText}"
+                                               Foreground="{DynamicResource SectionHeaderColor}"
+                                               FontSize="{DynamicResource LabelFontSize}"
+                                               FontWeight="SemiBold"
+                                               Margin="{DynamicResource ColumnChooserHeaderMargin}"/>
+                                    <ItemsControl ItemsSource="{Binding Grouping.Options}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:TrackGridGroupingOptionViewModel">
+                                                <RadioButton GroupName="TrackGridGroupingFlyout"
+                                                             Content="{Binding DisplayName}"
+                                                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                             FontSize="{DynamicResource BodyFontSize}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Height="{DynamicResource ColumnChooserDividerHeight}"
+                                            Background="{DynamicResource MainWindowBorderColor}"
+                                            Margin="{DynamicResource ColumnChooserDividerMargin}"/>
+                                    <Button Content="{DynamicResource GroupingExpandAllButtonText}"
+                                            Command="{Binding Grouping.ExpandAllGroupsCommand}"
+                                            ToolTip.Tip="{DynamicResource GroupingExpandAllToolTip}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            MinHeight="{DynamicResource CompactButtonMinHeight}"
+                                            Padding="{DynamicResource CompactButtonPadding}"
+                                            FontSize="{DynamicResource LabelFontSize}"/>
+                                    <Button Content="{DynamicResource GroupingCollapseAllButtonText}"
+                                            Command="{Binding Grouping.CollapseAllGroupsCommand}"
+                                            ToolTip.Tip="{DynamicResource GroupingCollapseAllToolTip}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            MinHeight="{DynamicResource CompactButtonMinHeight}"
+                                            Padding="{DynamicResource CompactButtonPadding}"
+                                            FontSize="{DynamicResource LabelFontSize}"/>
+                                    <Button Content="{DynamicResource GroupingRefreshButtonText}"
+                                            Command="{Binding Grouping.RefreshGroupsCommand}"
+                                            ToolTip.Tip="{DynamicResource GroupingRefreshToolTip}"
                                             HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Center"
                                             MinHeight="{DynamicResource CompactButtonMinHeight}"
@@ -960,7 +1039,8 @@
                               views:DataGridPasteBehavior.PasteCommand="{Binding PasteTsvCommand}"
                               views:DataGridSelectionBehavior.ScrollSelectedItemIntoView="True"
                               views:DataGridSelectionBehavior.SelectedItems="{Binding SelectedTracks}"
-                              views:DataGridColumnSettingsBehavior.ColumnSettings="{Binding ColumnSettings}">
+                              views:DataGridColumnSettingsBehavior.ColumnSettings="{Binding ColumnSettings}"
+                              views:DataGridGroupingBehavior.Grouping="{Binding Grouping}">
                     <DataGrid.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="{DynamicResource PlaySelectedTrackContextMenuText}"
@@ -999,6 +1079,27 @@
                             </MenuItem>
                             <MenuItem Header="{DynamicResource ResetColumnsButtonText}"
                                       Command="{Binding ColumnSettings.ResetColumnsCommand}"/>
+                            <MenuItem Header="{DynamicResource GroupingContextMenuText}">
+                                <MenuItem Header="{DynamicResource GroupingCriteriaContextMenuText}"
+                                          ItemsSource="{Binding Grouping.Options}">
+                                    <MenuItem.ItemContainerTheme>
+                                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:TrackGridGroupingOptionViewModel">
+                                            <Setter Property="Header" Value="{Binding DisplayName}"/>
+                                            <Setter Property="ToggleType" Value="Radio"/>
+                                            <Setter Property="GroupName" Value="TrackGridGroupingContextMenu"/>
+                                            <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}"/>
+                                            <Setter Property="Command" Value="{Binding SelectCommand}"/>
+                                        </ControlTheme>
+                                    </MenuItem.ItemContainerTheme>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="{DynamicResource GroupingExpandAllButtonText}"
+                                          Command="{Binding Grouping.ExpandAllGroupsCommand}"/>
+                                <MenuItem Header="{DynamicResource GroupingCollapseAllButtonText}"
+                                          Command="{Binding Grouping.CollapseAllGroupsCommand}"/>
+                                <MenuItem Header="{DynamicResource GroupingRefreshButtonText}"
+                                          Command="{Binding Grouping.RefreshGroupsCommand}"/>
+                            </MenuItem>
                             <Separator/>
                             <MenuItem Header="{DynamicResource ClearTrackListContextMenuText}"
                                       Command="{Binding ClearTrackListCommand}"/>

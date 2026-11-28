@@ -168,6 +168,15 @@ public static class DataGridSelectionBehavior
         {
             if (ReferenceEquals(dataGrid.SelectedItem, selectedItem))
             {
+                if (dataGrid.CollectionView is { IsGrouping: true })
+                {
+                    var group = dataGrid.GetGroupFromItem(selectedItem, 0);
+                    if (group is not null)
+                    {
+                        dataGrid.ExpandRowGroup(group, expandAllSubgroups: true);
+                    }
+                }
+
                 dataGrid.ScrollIntoView(selectedItem, null);
             }
         }, DispatcherPriority.Background);
