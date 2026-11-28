@@ -27,6 +27,9 @@ public sealed partial class CustomTagDefinitionViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isVisible;
 
+    [ObservableProperty]
+    private bool _isSearchable;
+
     public CustomTagDefinitionViewModel(
         CustomTagDefinition definition,
         Action<CustomTagDefinitionViewModel>? onVisibilityChanged = null)
@@ -36,6 +39,7 @@ public sealed partial class CustomTagDefinitionViewModel : ViewModelBase
         _key = definition.Key;
         _label = definition.Label;
         _isVisible = definition.IsVisible;
+        _isSearchable = definition.IsSearchable;
         _onVisibilityChanged = onVisibilityChanged;
     }
 
@@ -58,7 +62,7 @@ public sealed partial class CustomTagDefinitionViewModel : ViewModelBase
 
     public CustomTagDefinition ToModel()
     {
-        return new CustomTagDefinition(Key, Label, IsVisible);
+        return new CustomTagDefinition(Key, Label, IsVisible, IsSearchable);
     }
 
     internal void UpdateFrom(CustomTagDefinition definition)
@@ -69,6 +73,7 @@ public sealed partial class CustomTagDefinitionViewModel : ViewModelBase
             Key = definition.Key;
             Label = definition.Label;
             IsVisible = definition.IsVisible;
+            IsSearchable = definition.IsSearchable;
         }
         finally
         {

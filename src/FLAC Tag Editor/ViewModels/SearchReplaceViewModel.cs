@@ -19,6 +19,7 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
     private const string RegexTimeoutErrorMessage = "正規表現の検索がタイムアウトしました。パターンを見直してください。";
     private const string CustomTagAllDisplayName = "独自タグ (すべて)";
     private const string CustomTagOptionPrefix = "独自タグ: ";
+    private const string CustomTagExcludedFromBulkSearchSuffix = "（一括検索外）";
 
     private static readonly SearchReplaceTargetOption[] FixedTargetOptions =
     [
@@ -955,9 +956,12 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
         CustomTagDefinitionViewModel definition,
         string trimmedKey)
     {
-        return definition.HasCustomLabel
+        var baseName = definition.HasCustomLabel
             ? $"{CustomTagOptionPrefix}{definition.Label} ({trimmedKey})"
             : $"{CustomTagOptionPrefix}{trimmedKey}";
+        return definition.IsSearchable
+            ? baseName
+            : $"{baseName}{CustomTagExcludedFromBulkSearchSuffix}";
     }
 
     private static bool HasSameTargetOptions(

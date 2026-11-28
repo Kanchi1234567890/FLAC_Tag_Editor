@@ -28,6 +28,9 @@ public sealed partial class CustomTagDefinitionRowViewModel : ViewModelBase
     private bool _isVisible;
 
     [ObservableProperty]
+    private bool _isSearchable;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasKeyError))]
     private string _keyValidationError = string.Empty;
 
@@ -44,6 +47,7 @@ public sealed partial class CustomTagDefinitionRowViewModel : ViewModelBase
         string key,
         string label,
         bool isVisible,
+        bool isSearchable,
         Action onChanged,
         Action<CustomTagDefinitionRowViewModel> onMoveUp,
         Action<CustomTagDefinitionRowViewModel> onMoveDown,
@@ -53,6 +57,7 @@ public sealed partial class CustomTagDefinitionRowViewModel : ViewModelBase
         _key = key ?? string.Empty;
         _label = label ?? string.Empty;
         _isVisible = isVisible;
+        _isSearchable = isSearchable;
         _onChanged = onChanged ?? throw new ArgumentNullException(nameof(onChanged));
         _onMoveUp = onMoveUp ?? throw new ArgumentNullException(nameof(onMoveUp));
         _onMoveDown = onMoveDown ?? throw new ArgumentNullException(nameof(onMoveDown));
@@ -117,7 +122,8 @@ public sealed partial class CustomTagDefinitionRowViewModel : ViewModelBase
         return new CustomTagDefinition(
             Key.Trim(),
             CustomTagDefinitionRules.NormalizeLabel(Label),
-            IsVisible);
+            IsVisible,
+            IsSearchable);
     }
 }
 
@@ -147,9 +153,9 @@ public sealed partial class CustomTagManagerDialogViewModel : ViewModelBase
     public CustomTagManagerDialogViewModel()
         : this(
         [
-            new CustomTagDefinition("LYRICIST", "作詞者", IsVisible: true),
-            new CustomTagDefinition("COMPOSER", "作曲者", IsVisible: true),
-            new CustomTagDefinition("CATALOGNUMBER", string.Empty, IsVisible: true)
+            new CustomTagDefinition("LYRICIST", "作詞者", IsVisible: true, IsSearchable: true),
+            new CustomTagDefinition("COMPOSER", "作曲者", IsVisible: true, IsSearchable: true),
+            new CustomTagDefinition("CATALOGNUMBER", string.Empty, IsVisible: true, IsSearchable: false)
         ],
         ["OLD_TAG"])
     {
@@ -169,7 +175,7 @@ public sealed partial class CustomTagManagerDialogViewModel : ViewModelBase
 
         foreach (var def in definitions)
         {
-            Items.Add(CreateRow(def.Key, def.Label, def.IsVisible, isFocusRequested: false));
+            Items.Add(CreateRow(def.Key, def.Label, def.IsVisible, def.IsSearchable, isFocusRequested: false));
         }
 
         RevalidateAll();
@@ -192,7 +198,12 @@ public sealed partial class CustomTagManagerDialogViewModel : ViewModelBase
     [RelayCommand]
     private void AddDefinition()
     {
-        var row = CreateRow(string.Empty, string.Empty, isVisible: true, isFocusRequested: true);
+        var row = CreateRow(
+            string.Empty,
+            string.Empty,
+            isVisible: true,
+            isSearchable: true,
+            isFocusRequested: true);
         Items.Add(row);
         OnPropertyChanged(nameof(HasItems));
         RevalidateAll();
@@ -222,12 +233,14 @@ public sealed partial class CustomTagManagerDialogViewModel : ViewModelBase
         string key,
         string label,
         bool isVisible,
+        bool isSearchable,
         bool isFocusRequested)
     {
         return new CustomTagDefinitionRowViewModel(
             key,
             label,
             isVisible,
+            isSearchable,
             onChanged: RevalidateAll,
             onMoveUp: MoveRowUp,
             onMoveDown: MoveRowDown,

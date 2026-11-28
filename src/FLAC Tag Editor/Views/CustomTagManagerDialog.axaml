@@ -4,7 +4,7 @@
         xmlns:views="using:FLAC_Tag_Editor.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="620" d:DesignHeight="480"
+        mc:Ignorable="d" d:DesignWidth="680" d:DesignHeight="480"
         x:Class="FLAC_Tag_Editor.Views.CustomTagManagerDialog"
         x:DataType="vm:CustomTagManagerDialogViewModel"
         Icon="/Assets/avalonia-logo.ico"
@@ -84,7 +84,7 @@
 
         <!-- カラムヘッダー -->
         <Grid Grid.Row="1"
-              ColumnDefinitions="Auto,*,*,Auto"
+              ColumnDefinitions="Auto,Auto,*,*,Auto"
               ColumnSpacing="{DynamicResource DetailItemSpacing}"
               Margin="{DynamicResource CustomTagManagerHeaderMargin}">
             <TextBlock Grid.Column="0"
@@ -95,16 +95,24 @@
                        FontWeight="SemiBold"
                        TextAlignment="Center"/>
             <TextBlock Grid.Column="1"
+                       Width="{DynamicResource CustomTagManagerSearchableColWidth}"
+                       Text="{DynamicResource CustomTagManagerColSearchableText}"
+                       ToolTip.Tip="{DynamicResource CustomTagManagerSearchableToolTip}"
+                       Foreground="{DynamicResource SecondaryTextColor}"
+                       FontSize="{DynamicResource LabelFontSize}"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"/>
+            <TextBlock Grid.Column="2"
                        Text="{DynamicResource CustomTagManagerColKeyText}"
                        Foreground="{DynamicResource SecondaryTextColor}"
                        FontSize="{DynamicResource LabelFontSize}"
                        FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="2"
+            <TextBlock Grid.Column="3"
                        Text="{DynamicResource CustomTagManagerColLabelText}"
                        Foreground="{DynamicResource SecondaryTextColor}"
                        FontSize="{DynamicResource LabelFontSize}"
                        FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="3"
+            <TextBlock Grid.Column="4"
                        Text="{DynamicResource CustomTagManagerColOrderText}"
                        Foreground="{DynamicResource SecondaryTextColor}"
                        FontSize="{DynamicResource LabelFontSize}"
@@ -143,7 +151,7 @@
                                         Padding="{DynamicResource CustomTagManagerRowPadding}"
                                         Margin="{DynamicResource CustomTagManagerRowMargin}">
                                     <StackPanel Spacing="{DynamicResource SmallItemSpacing}">
-                                        <Grid ColumnDefinitions="Auto,*,*,Auto"
+                                        <Grid ColumnDefinitions="Auto,Auto,*,*,Auto"
                                               ColumnSpacing="{DynamicResource DetailItemSpacing}">
                                             <Border Grid.Column="0"
                                                     Width="{DynamicResource CustomTagManagerVisibleColWidth}">
@@ -152,19 +160,27 @@
                                                           VerticalAlignment="Center"/>
                                             </Border>
 
-                                            <TextBox Grid.Column="1"
+                                            <Border Grid.Column="1"
+                                                    Width="{DynamicResource CustomTagManagerSearchableColWidth}">
+                                                <CheckBox IsChecked="{Binding IsSearchable, Mode=TwoWay}"
+                                                          ToolTip.Tip="{DynamicResource CustomTagManagerSearchableToolTip}"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <TextBox Grid.Column="2"
                                                      Text="{Binding Key, Mode=TwoWay}"
                                                      PlaceholderText="{DynamicResource CustomTagKeyPlaceholder}"
                                                      Classes="editable-field"
                                                      Classes.error="{Binding HasKeyError}"
                                                      views:FocusBehavior.IsFocusRequested="{Binding IsFocusRequested, Mode=TwoWay}"/>
 
-                                            <TextBox Grid.Column="2"
+                                            <TextBox Grid.Column="3"
                                                      Text="{Binding Label, Mode=TwoWay}"
                                                      PlaceholderText="{DynamicResource CustomTagLabelPlaceholder}"
                                                      Classes="editable-field"/>
 
-                                            <StackPanel Grid.Column="3"
+                                            <StackPanel Grid.Column="4"
                                                         Orientation="Horizontal"
                                                         Spacing="{DynamicResource SmallItemSpacing}"
                                                         VerticalAlignment="Center">

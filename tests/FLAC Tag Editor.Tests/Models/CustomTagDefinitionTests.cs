@@ -107,8 +107,8 @@ public sealed class CustomTagDefinitionTests
     {
         var definitions = new[]
         {
-            new CustomTagDefinition("COMPOSER", "作曲", true),
-            new CustomTagDefinition("MOOD", string.Empty, false)
+            new CustomTagDefinition("COMPOSER", "作曲", true, true),
+            new CustomTagDefinition("MOOD", string.Empty, false, false)
         };
 
         var settings = CustomTagDefinitionRules.ToSettings(definitions);
@@ -116,5 +116,15 @@ public sealed class CustomTagDefinitionTests
 
         Assert.Equal(0, skipped);
         Assert.Equal(definitions, roundTripped);
+    }
+
+    [Fact]
+    public void CustomTagDefinition_DefaultsIsSearchableToTrue()
+    {
+        var definition = new CustomTagDefinition("COMPOSER", "作曲", IsVisible: true);
+        var entry = new CustomTagDefinitionEntry { Key = "COMPOSER", Label = "作曲", IsVisible = true };
+
+        Assert.True(definition.IsSearchable);
+        Assert.True(entry.IsSearchable);
     }
 }

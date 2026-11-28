@@ -198,7 +198,7 @@ public sealed class CustomTagCatalogViewModel : ViewModelBase, IDisposable
             return false;
         }
 
-        var definition = new CustomTagDefinition(trimmed, string.Empty, IsVisible: true);
+        var definition = new CustomTagDefinition(trimmed, string.Empty, IsVisible: true, IsSearchable: true);
         Definitions.Add(new CustomTagDefinitionViewModel(definition, OnDefinitionVisibilityChanged));
         NotifyCollectionFlags();
         DefinitionsChanged?.Invoke(this, EventArgs.Empty);

@@ -155,11 +155,12 @@
     <x:Double x:Key="TrackGridGroupHeaderMinHeight">30</x:Double>
     <x:Double x:Key="DetailFieldChooserFlyoutMinWidth">230</x:Double>
     <x:Double x:Key="DetailFieldChooserFlyoutMaxHeight">520</x:Double>
-    <x:Double x:Key="CustomTagManagerDialogWidth">620</x:Double>
+    <x:Double x:Key="CustomTagManagerDialogWidth">680</x:Double>
     <x:Double x:Key="CustomTagManagerDialogHeight">480</x:Double>
-    <x:Double x:Key="CustomTagManagerDialogMinWidth">520</x:Double>
+    <x:Double x:Key="CustomTagManagerDialogMinWidth">580</x:Double>
     <x:Double x:Key="CustomTagManagerDialogMinHeight">340</x:Double>
     <x:Double x:Key="CustomTagManagerVisibleColWidth">48</x:Double>
+    <x:Double x:Key="CustomTagManagerSearchableColWidth">48</x:Double>
     <x:Double x:Key="CustomTagManagerOrderHeaderWidth">90</x:Double>
     <x:Double x:Key="CustomTagManagerActionButtonWidth">26</x:Double>
     <x:Double x:Key="PlayerTransportButtonSize">28</x:Double>
@@ -251,7 +252,7 @@
     <Thickness x:Key="CustomTagManagerRowPadding">8,6</Thickness>
     <Thickness x:Key="CustomTagManagerRowMargin">0,0,0,6</Thickness>
     <Thickness x:Key="CustomTagManagerHeaderMargin">8,0,8,4</Thickness>
-    <Thickness x:Key="CustomTagManagerErrorMargin">56,0,0,0</Thickness>
+    <Thickness x:Key="CustomTagManagerErrorMargin">112,0,0,0</Thickness>
     <Thickness x:Key="CustomTagManagerAddBarMargin">0,10,0,0</Thickness>
     <Thickness x:Key="ReplayGainCardPadding">10,8</Thickness>
     <Thickness x:Key="CompactButtonPadding">8,2</Thickness>
@@ -445,6 +446,8 @@
     <x:String x:Key="CustomTagManagerDescriptionText">全トラック共通で編集可能にする独自タグ（Vorbis Comment）を定義します。ラベルを設定するとアプリ内の表示名として使用されます（未設定時はキー名を表示）。</x:String>
     <x:String x:Key="CustomTagManagerNoteText">※ 定義を削除または非表示にしても、FLACファイル内の既存の値は消えません（削除した定義のタグは「未登録の独自タグ」として表示されます）。</x:String>
     <x:String x:Key="CustomTagManagerColVisibleText">表示</x:String>
+    <x:String x:Key="CustomTagManagerColSearchableText">検索</x:String>
+    <x:String x:Key="CustomTagManagerSearchableToolTip">チェックを外すと、検索・置換の「すべて」「独自タグ (すべて)」対象から除外されます（個別キー明示選択時は検索対象）</x:String>
     <x:String x:Key="CustomTagManagerColKeyText">キー (Vorbis Comment 名)</x:String>
     <x:String x:Key="CustomTagManagerColLabelText">ラベル (表示名・任意)</x:String>
     <x:String x:Key="CustomTagManagerColOrderText">順序 / 削除</x:String>

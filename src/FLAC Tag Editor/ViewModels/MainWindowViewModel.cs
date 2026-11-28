@@ -2534,7 +2534,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         {
             if (!string.Equals(current[i].Key, updated[i].Key, StringComparison.Ordinal)
                 || !string.Equals(current[i].Label, updated[i].Label, StringComparison.Ordinal)
-                || current[i].IsVisible != updated[i].IsVisible)
+                || current[i].IsVisible != updated[i].IsVisible
+                || current[i].IsSearchable != updated[i].IsSearchable)
             {
                 return false;
             }
