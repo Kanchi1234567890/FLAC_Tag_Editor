@@ -374,7 +374,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         return await RunAlbumFilterComplexAsync(ffmpegPath, groupTracks, cancellationToken).ConfigureAwait(false);
     }
 
-    private static bool HasUniformAudioFormat(IReadOnlyList<ReplayGainTrackInput> tracks)
+    internal static bool HasUniformAudioFormat(IReadOnlyList<ReplayGainTrackInput> tracks)
     {
         if (tracks.Count == 0)
         {
@@ -558,7 +558,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         }
     }
 
-    private static List<AlbumGroup> BuildAlbumGroups(
+    internal static List<AlbumGroup> BuildAlbumGroups(
         IReadOnlyList<ReplayGainTrackInput> tracks,
         ReplayGainAlbumGroupingMode groupingMode)
     {
@@ -764,7 +764,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         return new ProcessExecutionResult(process.ExitCode, standardOutput, standardError);
     }
 
-    private static bool TryParseReplayGainOutput(
+    internal static bool TryParseReplayGainOutput(
         string standardError,
         string standardOutput,
         out double gainDb,
@@ -816,7 +816,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         return true;
     }
 
-    private static string EscapeForFfconcat(string filePath)
+    internal static string EscapeForFfconcat(string filePath)
     {
         var fullPath = Path.GetFullPath(filePath).Replace('\\', '/');
         return fullPath.Replace("'", @"'\''", StringComparison.Ordinal);
@@ -887,7 +887,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         return null;
     }
 
-    private static string ExtractErrorDetail(string standardError, int exitCode)
+    internal static string ExtractErrorDetail(string standardError, int exitCode)
     {
         if (!string.IsNullOrWhiteSpace(standardError))
         {
@@ -907,7 +907,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         return $"ReplayGain 値を取得できませんでした（FFmpeg 終了コード: {exitCode}）。";
     }
 
-    private sealed class AlbumGroup(string key, string displayLabel)
+    internal sealed class AlbumGroup(string key, string displayLabel)
     {
         public string Key { get; } = key;
         public string DisplayLabel { get; } = displayLabel;

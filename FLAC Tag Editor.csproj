@@ -5,7 +5,12 @@
         <Nullable>enable</Nullable>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <DefaultItemExcludes>$(DefaultItemExcludes);tests\**</DefaultItemExcludes>
     </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="FLAC Tag Editor.Tests" />
+    </ItemGroup>
 
     <ItemGroup>
         <AvaloniaResource Include="Assets\**" />
