@@ -1,4 +1,8 @@
 <Solution>
-  <Project Path="FLAC Tag Editor.csproj" />
-  <Project Path="tests/FLAC Tag Editor.Tests/FLAC Tag Editor.Tests.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/FLAC Tag Editor/FLAC Tag Editor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FLAC Tag Editor.Tests/FLAC Tag Editor.Tests.csproj" />
+  </Folder>
 </Solution>

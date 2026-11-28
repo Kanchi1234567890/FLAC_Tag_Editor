@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\FLAC Tag Editor.csproj" />
+    <ProjectReference Include="..\..\src\FLAC Tag Editor\FLAC Tag Editor.csproj" />
   </ItemGroup>
 
 </Project>
