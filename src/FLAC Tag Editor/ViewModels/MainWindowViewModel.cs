@@ -190,6 +190,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         _textSearchReplaceService = new DesignTimeTextSearchReplaceService();
         WindowLayout = new MainWindowLayoutViewModel();
         ColumnSettings = new TrackGridColumnSettingsViewModel();
+        PasteSettings = new TsvPasteSettingsViewModel();
         Grouping = new TrackGridGroupingViewModel(hasTracks: () => HasDisplayedTracks);
         DetailPane = new DetailPaneLayoutViewModel();
         CustomTagCatalog = new CustomTagCatalogViewModel(
@@ -273,6 +274,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
 
         WindowLayout = new MainWindowLayoutViewModel(_appSettingsService, message => StatusMessage = message);
         ColumnSettings = new TrackGridColumnSettingsViewModel(_appSettingsService, message => StatusMessage = message);
+        PasteSettings = new TsvPasteSettingsViewModel(_appSettingsService, message => StatusMessage = message);
         Grouping = new TrackGridGroupingViewModel(
             appSettingsService: _appSettingsService,
             hasTracks: () => HasDisplayedTracks,
@@ -305,6 +307,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     public SearchReplaceViewModel SearchReplace { get; }
 
     public TrackGridColumnSettingsViewModel ColumnSettings { get; }
+
+    public TsvPasteSettingsViewModel PasteSettings { get; }
 
     public TrackGridGroupingViewModel Grouping { get; }
 
@@ -433,6 +437,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     {
         WindowLayout.FlushPendingSaveSync();
         ColumnSettings.FlushPendingSaveSync();
+        PasteSettings.FlushPendingSaveSync();
         Grouping.FlushPendingSaveSync();
         DetailPane.FlushPendingSaveSync();
         CustomTagCatalog.FlushPendingSaveSync();
@@ -1093,11 +1098,13 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             return;
         }
 
+        var readOnlyColumnMode = PasteSettings.ReadOnlyColumnMode;
         var appliedCells = 0;
         var skippedReadOnlyCells = 0;
         var skippedInvalidCells = 0;
         var truncatedRows = 0;
         var truncatedCells = 0;
+        var bypassedReadOnlyColumns = 0;
         var affectedRows = new HashSet<int>();
         var affectedColumns = new HashSet<int>();
 
@@ -1112,24 +1119,23 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
 
             var track = orderedTracks[targetRowIndex];
             var sourceCells = parsedRows[rowOffset];
+            var columnPlan = _tsvPasteService.BuildColumnPlan(
+                orderedColumns,
+                startColumnIndex,
+                sourceCells.Count,
+                readOnlyColumnMode);
+            truncatedCells += columnPlan.TruncatedCellCount;
+            bypassedReadOnlyColumns += columnPlan.BypassedReadOnlyColumnCount;
 
-            for (var colOffset = 0; colOffset < sourceCells.Count; colOffset++)
+            foreach (var mapping in columnPlan.Mappings)
             {
-                var targetColIndex = startColumnIndex + colOffset;
-                if (targetColIndex < 0 || targetColIndex >= orderedColumns.Count)
-                {
-                    truncatedCells += sourceCells.Count - colOffset;
-                    break;
-                }
-
-                var columnId = orderedColumns[targetColIndex];
-                var outcome = track.ApplyGridCellValue(columnId, sourceCells[colOffset]);
+                var outcome = track.ApplyGridCellValue(mapping.ColumnId, sourceCells[mapping.SourceCellIndex]);
                 switch (outcome)
                 {
                     case GridCellApplyResult.Applied:
                         appliedCells++;
                         affectedRows.Add(targetRowIndex);
-                        affectedColumns.Add(targetColIndex);
+                        affectedColumns.Add(mapping.TargetColumnIndex);
                         break;
 
                     case GridCellApplyResult.SkippedReadOnly:
@@ -1156,7 +1162,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             skippedReadOnlyCells,
             skippedInvalidCells,
             truncatedRows,
-            truncatedCells);
+            truncatedCells,
+            bypassedReadOnlyColumns > 0);
     }
 
     [RelayCommand(CanExecute = nameof(CanSaveSelected))]
@@ -1239,6 +1246,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         await WindowLayout.LoadAsync(cancellationToken);
         await CustomTagCatalog.LoadAsync(cancellationToken);
         await ColumnSettings.LoadAsync(cancellationToken);
+        await PasteSettings.LoadAsync(cancellationToken);
         await Grouping.LoadAsync(cancellationToken);
         await DetailPane.LoadAsync(cancellationToken);
         await AudioPlayer.LoadAsync(cancellationToken);
@@ -2389,9 +2397,15 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         int skippedReadOnlyCells,
         int skippedInvalidCells,
         int truncatedRows,
-        int truncatedCells)
+        int truncatedCells,
+        bool bypassedReadOnlyColumns)
     {
-        var notes = new List<string>(4);
+        var notes = new List<string>(5);
+        if (appliedCells > 0 && bypassedReadOnlyColumns)
+        {
+            notes.Add("編集不可列をスキップして適用");
+        }
+
         if (skippedReadOnlyCells > 0)
         {
             notes.Add($"読み取り専用 {skippedReadOnlyCells} 件スキップ");
@@ -2554,6 +2568,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
 
         WindowLayout.Dispose();
         ColumnSettings.Dispose();
+        PasteSettings.Dispose();
         Grouping.Dispose();
         DetailPane.Dispose();
         CustomTagCatalog.Dispose();

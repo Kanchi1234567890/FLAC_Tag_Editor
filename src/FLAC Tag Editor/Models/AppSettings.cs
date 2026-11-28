@@ -135,6 +135,7 @@ public sealed class AudioPlayerSettings
 public sealed class TrackGridSettings
 {
     public string GroupBy { get; set; } = TrackGridGroupingKey.NoneSettingKey;
+    public string TsvPasteReadOnlyColumnMode { get; set; } = TsvPasteReadOnlyColumnModeExtensions.DefaultSettingKey;
     public List<TrackGridColumnSettings> Columns { get; set; } = [];
 
     public static TrackGridSettings CreateDefault()
@@ -142,6 +143,7 @@ public sealed class TrackGridSettings
         return new TrackGridSettings
         {
             GroupBy = TrackGridGroupingKey.NoneSettingKey,
+            TsvPasteReadOnlyColumnMode = TsvPasteReadOnlyColumnModeExtensions.DefaultSettingKey,
             Columns = TrackGridColumnKindExtensions.AllDefinitions
                 .Select(def => new TrackGridColumnSettings
                 {

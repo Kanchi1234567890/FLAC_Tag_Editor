@@ -425,6 +425,25 @@
                                     <Border Height="{DynamicResource ColumnChooserDividerHeight}"
                                             Background="{DynamicResource MainWindowBorderColor}"
                                             Margin="{DynamicResource ColumnChooserDividerMargin}"/>
+                                    <TextBlock Text="{DynamicResource ColumnChooserPasteModeTitleText}"
+                                               Foreground="{DynamicResource SectionHeaderColor}"
+                                               FontSize="{DynamicResource LabelFontSize}"
+                                               FontWeight="SemiBold"
+                                               Margin="{DynamicResource ColumnChooserHeaderMargin}"/>
+                                    <ItemsControl ItemsSource="{Binding PasteSettings.ReadOnlyColumnOptions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:TsvPasteReadOnlyColumnOptionViewModel">
+                                                <RadioButton GroupName="TsvPasteReadOnlyColumnFlyout"
+                                                             Content="{Binding ShortDisplayName}"
+                                                             ToolTip.Tip="{Binding Description}"
+                                                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                             FontSize="{DynamicResource BodyFontSize}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Height="{DynamicResource ColumnChooserDividerHeight}"
+                                            Background="{DynamicResource MainWindowBorderColor}"
+                                            Margin="{DynamicResource ColumnChooserDividerMargin}"/>
                                     <Button Content="{DynamicResource ResetColumnsButtonText}"
                                             Command="{Binding ColumnSettings.ResetColumnsCommand}"
                                             ToolTip.Tip="{DynamicResource ResetColumnsToolTip}"
@@ -1119,6 +1138,18 @@
                             <Separator/>
                             <MenuItem Header="{DynamicResource PasteTsvContextMenuText}"
                                       Command="{Binding #TracksDataGrid.(views:DataGridPasteBehavior.TriggerPasteCommand)}"/>
+                            <MenuItem Header="{DynamicResource PasteTsvReadOnlyColumnModeContextMenuText}"
+                                      ItemsSource="{Binding PasteSettings.ReadOnlyColumnOptions}">
+                                <MenuItem.ItemContainerTheme>
+                                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:TsvPasteReadOnlyColumnOptionViewModel">
+                                        <Setter Property="Header" Value="{Binding DisplayName}"/>
+                                        <Setter Property="ToggleType" Value="Radio"/>
+                                        <Setter Property="GroupName" Value="TsvPasteReadOnlyColumnContextMenu"/>
+                                        <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}"/>
+                                        <Setter Property="Command" Value="{Binding SelectCommand}"/>
+                                    </ControlTheme>
+                                </MenuItem.ItemContainerTheme>
+                            </MenuItem>
                             <Separator/>
                             <MenuItem Header="{DynamicResource ReplayGainContextMenuText}"
                                       Command="{Binding CalculateReplayGainSelectedCommand}"/>

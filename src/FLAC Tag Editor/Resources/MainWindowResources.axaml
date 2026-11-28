@@ -283,11 +283,13 @@
     <x:String x:Key="RevertAllButtonText">すべて破棄</x:String>
     <x:String x:Key="PasteTsvButtonText">貼り付け</x:String>
     <x:String x:Key="PasteTsvContextMenuText">クリップボードから貼り付け (Ctrl+V)</x:String>
+    <x:String x:Key="PasteTsvReadOnlyColumnModeContextMenuText">貼り付け時の読み取り専用列</x:String>
     <x:String x:Key="SearchReplaceButtonText">検索・置換</x:String>
     <x:String x:Key="ColumnsButtonText">表示列</x:String>
     <x:String x:Key="ColumnsButtonToolTip">一覧に表示する列の切り替え・並び順と列幅のリセット（settings.toml に自動保存）</x:String>
     <x:String x:Key="ColumnChooserTitleText">表示する列</x:String>
     <x:String x:Key="ColumnChooserCustomTagsTitleText">独自タグ</x:String>
+    <x:String x:Key="ColumnChooserPasteModeTitleText">貼り付け時の読み取り専用列</x:String>
     <x:String x:Key="ResetColumnsButtonText">既定に戻す</x:String>
     <x:String x:Key="ResetColumnsToolTip">列の表示・並び順・幅を既定の状態に戻します</x:String>
     <x:String x:Key="ColumnsContextMenuText">表示列</x:String>
