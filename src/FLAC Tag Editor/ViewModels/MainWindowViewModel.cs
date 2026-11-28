@@ -204,6 +204,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             ]);
         CustomTagCatalog.DefinitionsChanged += OnCustomTagDefinitionsChanged;
         ColumnSettings.SyncCustomTagDefinitions(CustomTagCatalog.GetSnapshot());
+        Grouping.SyncCustomTagDefinitions(CustomTagCatalog.GetSnapshot());
         SearchReplace = CreateSearchReplaceViewModel();
         AudioPlayer = new AudioPlayerViewModel(
             getDisplayedTracks: () => DisplayedTracks,
@@ -1332,7 +1333,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             return;
         }
 
-        ColumnSettings.SyncCustomTagDefinitions(CustomTagCatalog.GetSnapshot());
+        var snapshot = CustomTagCatalog.GetSnapshot();
+        ColumnSettings.SyncCustomTagDefinitions(snapshot);
 
         if (Tracks.Count > 0)
         {
@@ -1351,6 +1353,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
 
             RefreshDirtyState();
         }
+
+        Grouping.SyncCustomTagDefinitions(snapshot);
 
         SearchReplace.RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
         if (SearchReplace.IsOpen && !SearchReplace.IsExecutingReplace)

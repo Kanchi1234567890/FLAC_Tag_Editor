@@ -46,3 +46,4 @@ Accepted
 - 良い点: 既存の検索フィルタ・列設定・動的独自タグ列ソート・複数行選択・TSV 貼り付けと高い互換性を保ったままグループ化表示を実現できる。編集中に行が飛ばないため大量タグ編集時の操作性を損なわない。将来的に独自タググループ化を追加する際も、UI 選択肢の追加と `CustomTagCatalog` 連動のみで既存設定・モデルを壊さず拡張できる。
 - 注意点:
   - DataGrid 上でのセル直接編集は `DataGridCollectionView.CommitEdit()` の標準仕様により行編集確定直後に再配置される一方、右ペイン編集・TSV 貼り付け・一括置換は未保存状態のまま元の位置に留まり、保存・変更破棄または手動「グループを再整理」で反映される（この挙動差は Avalonia DataGrid の `CommitEdit()` 仕様に起因する意図された振る舞い）。
+  - **2026-11-29 追記（Phase 7 Step 7-6）**: `TrackGridGroupingViewModel.SyncCustomTagDefinitions`・`DataGridGroupingBehavior`（`Definition` 値等価判定）・ツールバー「グループ」Flyout／右クリックメニューを拡張し、`custom_tags.toml` 定義に連動した `Custom:<KEY>` グループ化基準の UI 選択・Label 変更追従・削除時 `None` フォールバック・起動時復元を解放した。

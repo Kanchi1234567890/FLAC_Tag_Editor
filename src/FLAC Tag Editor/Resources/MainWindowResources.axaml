@@ -145,6 +145,7 @@
     <x:Double x:Key="ColumnChooserDividerHeight">1</x:Double>
     <x:Double x:Key="ColumnChooserItemSpacing">4</x:Double>
     <x:Double x:Key="GroupingFlyoutMinWidth">210</x:Double>
+    <x:Double x:Key="GroupingFlyoutMaxHeight">420</x:Double>
     <x:Double x:Key="TrackGridGroupHeaderMinHeight">30</x:Double>
     <x:Double x:Key="DetailFieldChooserFlyoutMinWidth">230</x:Double>
     <x:Double x:Key="DetailFieldChooserFlyoutMaxHeight">520</x:Double>
@@ -324,6 +325,7 @@
     <x:String x:Key="ColumnsContextMenuText">表示列</x:String>
     <x:String x:Key="GroupingButtonToolTip">トラック一覧のグループ化表示を切り替え（settings.toml に自動保存）</x:String>
     <x:String x:Key="GroupingFlyoutTitleText">グループ化基準</x:String>
+    <x:String x:Key="GroupingFlyoutCustomTagsTitleText">独自タグ</x:String>
     <x:String x:Key="GroupingExpandAllButtonText">すべて展開</x:String>
     <x:String x:Key="GroupingExpandAllToolTip">折りたたまれているすべてのグループを展開します</x:String>
     <x:String x:Key="GroupingCollapseAllButtonText">すべて折りたたみ</x:String>

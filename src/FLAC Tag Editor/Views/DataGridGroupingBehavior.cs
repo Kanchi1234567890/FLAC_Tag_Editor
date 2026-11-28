@@ -200,7 +200,7 @@ public static class DataGridGroupingBehavior
                 ? collectionView.GroupDescriptions[0] as TrackGridGroupDescription
                 : null;
             var isSameDescriptor = currentDescriptor is not null
-                                   && currentDescriptor.GroupingKey == desiredKey;
+                                   && currentDescriptor.Definition == definition;
 
             if (desiredKey.IsNone)
             {
@@ -321,6 +321,8 @@ public static class DataGridGroupingBehavior
         {
             _definition = definition;
         }
+
+        public TrackGridGroupingDefinition Definition => _definition;
 
         public TrackGridGroupingKey GroupingKey => _definition.GroupingKey;
 

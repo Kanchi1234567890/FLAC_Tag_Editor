@@ -27,7 +27,7 @@ public sealed partial class TrackGridGroupingViewModel : ViewModelBase, IDisposa
     private readonly IAppSettingsService? _appSettingsService;
     private readonly Func<bool>? _hasTracks;
     private readonly Action<string>? _reportStatus;
-    private readonly List<TrackGridGroupingOptionViewModel> _options;
+    private readonly List<TrackGridGroupingOptionViewModel> _standardOptions;
     private readonly Dictionary<TrackGridGroupingKey, TrackGridGroupingOptionViewModel> _optionsByKey;
     private readonly object _saveLock = new();
 
@@ -43,6 +43,7 @@ public sealed partial class TrackGridGroupingViewModel : ViewModelBase, IDisposa
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentKey))]
+    [NotifyPropertyChangedFor(nameof(CurrentDefinition))]
     [NotifyPropertyChangedFor(nameof(IsGrouped))]
     [NotifyPropertyChangedFor(nameof(ToolbarButtonText))]
     [NotifyCanExecuteChangedFor(nameof(ExpandAllGroupsCommand))]
@@ -60,19 +61,35 @@ public sealed partial class TrackGridGroupingViewModel : ViewModelBase, IDisposa
         _hasTracks = hasTracks;
         _reportStatus = reportStatus;
 
-        _options = TrackGridGroupingExtensions.StandardDefinitions
+        _standardOptions = TrackGridGroupingExtensions.StandardDefinitions
             .Select(def => new TrackGridGroupingOptionViewModel(def, OnOptionSelectedByUser))
             .ToList();
 
-        _optionsByKey = _options.ToDictionary(opt => opt.GroupingKey);
-        _selectedOption = _options[0];
+        Options.ReplaceAll(_standardOptions);
+        _optionsByKey = _standardOptions.ToDictionary(opt => opt.GroupingKey);
+        _selectedOption = _standardOptions[0];
         _selectedOption.SetSelectedSilently(true);
     }
 
     /// <summary>
-    /// 選択可能なグループ化基準の一覧（現在は標準 7 種）。
+    /// 標準グループ化基準の一覧（7 種）。
     /// </summary>
-    public IReadOnlyList<TrackGridGroupingOptionViewModel> Options => _options;
+    public IReadOnlyList<TrackGridGroupingOptionViewModel> StandardOptions => _standardOptions;
+
+    /// <summary>
+    /// 独自タグ定義カタログ（<c>custom_tags.toml</c>）に連動する独自タググループ化基準の一覧。
+    /// </summary>
+    public BulkObservableCollection<TrackGridGroupingOptionViewModel> CustomTagOptions { get; } = [];
+
+    /// <summary>
+    /// 選択可能なすべてのグループ化基準の一覧（標準 7 種＋独自タグ）。
+    /// </summary>
+    public BulkObservableCollection<TrackGridGroupingOptionViewModel> Options { get; } = [];
+
+    /// <summary>
+    /// 独自タグのグループ化基準が 1 件以上登録されているかどうか。
+    /// </summary>
+    public bool HasCustomTagOptions => CustomTagOptions.Count > 0;
 
     /// <summary>
     /// 現在適用されている論理グループ化キー。
@@ -117,6 +134,106 @@ public sealed partial class TrackGridGroupingViewModel : ViewModelBase, IDisposa
     /// すべてのグループの折りたたみを要求するイベント。
     /// </summary>
     public event EventHandler? CollapseAllRequested;
+
+    /// <summary>
+    /// 独自タグ定義カタログの変更（追加・Label 変更・並び替え・削除）に合わせてグループ化基準を動的同期する。
+    /// </summary>
+    public void SyncCustomTagDefinitions(IReadOnlyList<CustomTagDefinition> definitions)
+    {
+        ArgumentNullException.ThrowIfNull(definitions);
+        if (_disposed)
+        {
+            return;
+        }
+
+        var previousKey = CurrentKey;
+        var previousDefinition = CurrentDefinition;
+
+        var existingCustomOptions = new Dictionary<string, TrackGridGroupingOptionViewModel>(StringComparer.OrdinalIgnoreCase);
+        foreach (var existing in CustomTagOptions)
+        {
+            if (!string.IsNullOrWhiteSpace(existing.CustomTagKey))
+            {
+                existingCustomOptions.TryAdd(existing.CustomTagKey, existing);
+            }
+        }
+
+        var nextCustomOptions = new List<TrackGridGroupingOptionViewModel>(definitions.Count);
+        var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var customDef in definitions)
+        {
+            if (customDef is null)
+            {
+                continue;
+            }
+
+            var trimmedKey = customDef.Key?.Trim() ?? string.Empty;
+            if (trimmedKey.Length == 0 || !seenKeys.Add(trimmedKey))
+            {
+                continue;
+            }
+
+            var groupingDef = TrackGridGroupingExtensions.CreateCustomTagGroupingDefinition(customDef);
+            TrackGridGroupingOptionViewModel option;
+            if (existingCustomOptions.TryGetValue(trimmedKey, out var reusable))
+            {
+                reusable.UpdateDefinition(groupingDef);
+                option = reusable;
+            }
+            else
+            {
+                option = new TrackGridGroupingOptionViewModel(groupingDef, OnOptionSelectedByUser);
+            }
+
+            nextCustomOptions.Add(option);
+        }
+
+        var nextAllOptions = new List<TrackGridGroupingOptionViewModel>(_standardOptions.Count + nextCustomOptions.Count);
+        nextAllOptions.AddRange(_standardOptions);
+        nextAllOptions.AddRange(nextCustomOptions);
+
+        _optionsByKey.Clear();
+        foreach (var opt in nextAllOptions)
+        {
+            _optionsByKey[opt.GroupingKey] = opt;
+        }
+
+        CustomTagOptions.ReplaceAll(nextCustomOptions);
+        Options.ReplaceAll(nextAllOptions);
+        OnPropertyChanged(nameof(HasCustomTagOptions));
+
+        if (previousKey.IsCustomTag)
+        {
+            if (_optionsByKey.TryGetValue(previousKey, out var updatedOption))
+            {
+                ApplySelectionSilently(previousKey);
+                if (previousDefinition != updatedOption.Definition)
+                {
+                    OnPropertyChanged(nameof(CurrentDefinition));
+                    OnPropertyChanged(nameof(ToolbarButtonText));
+                    GroupingChanged?.Invoke(this, EventArgs.Empty);
+                }
+            }
+            else
+            {
+                ApplySelectionSilently(TrackGridGroupingKey.None);
+                GroupingChanged?.Invoke(this, EventArgs.Empty);
+
+                if (_isInitialized && !_hasLoadError)
+                {
+                    ScheduleSave(immediate: false);
+                }
+
+                _reportStatus?.Invoke(
+                    $"グループ化基準の独自タグ「{previousDefinition.DisplayName}」が削除されたため、グループ化を解除しました");
+            }
+        }
+        else
+        {
+            ApplySelectionSilently(previousKey);
+        }
+    }
 
     /// <summary>
     /// 起動時に <c>settings.toml</c> からグループ化設定を読み込んで復元する。
@@ -334,10 +451,10 @@ public sealed partial class TrackGridGroupingViewModel : ViewModelBase, IDisposa
     {
         if (!_optionsByKey.TryGetValue(key, out var target))
         {
-            target = _options[0];
+            target = _standardOptions[0];
         }
 
-        foreach (var opt in _options)
+        foreach (var opt in Options)
         {
             opt.SetSelectedSilently(ReferenceEquals(opt, target));
         }

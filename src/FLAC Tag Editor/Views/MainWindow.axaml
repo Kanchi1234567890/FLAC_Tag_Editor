@@ -468,21 +468,49 @@
                                 <StackPanel MinWidth="{DynamicResource GroupingFlyoutMinWidth}"
                                             Margin="{DynamicResource ColumnChooserFlyoutPadding}"
                                             Spacing="{DynamicResource ColumnChooserItemSpacing}">
-                                    <TextBlock Text="{DynamicResource GroupingFlyoutTitleText}"
-                                               Foreground="{DynamicResource SectionHeaderColor}"
-                                               FontSize="{DynamicResource LabelFontSize}"
-                                               FontWeight="SemiBold"
-                                               Margin="{DynamicResource ColumnChooserHeaderMargin}"/>
-                                    <ItemsControl ItemsSource="{Binding Grouping.Options}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:TrackGridGroupingOptionViewModel">
-                                                <RadioButton GroupName="TrackGridGroupingFlyout"
-                                                             Content="{Binding DisplayName}"
-                                                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                             FontSize="{DynamicResource BodyFontSize}"/>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <ScrollViewer MaxHeight="{DynamicResource GroupingFlyoutMaxHeight}"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                        <StackPanel Spacing="{DynamicResource ColumnChooserItemSpacing}">
+                                            <TextBlock Text="{DynamicResource GroupingFlyoutTitleText}"
+                                                       Foreground="{DynamicResource SectionHeaderColor}"
+                                                       FontSize="{DynamicResource LabelFontSize}"
+                                                       FontWeight="SemiBold"
+                                                       Margin="{DynamicResource ColumnChooserHeaderMargin}"/>
+                                            <ItemsControl ItemsSource="{Binding Grouping.StandardOptions}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:TrackGridGroupingOptionViewModel">
+                                                        <RadioButton GroupName="TrackGridGroupingFlyout"
+                                                                     Content="{Binding DisplayName}"
+                                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                     FontSize="{DynamicResource BodyFontSize}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <StackPanel IsVisible="{Binding Grouping.HasCustomTagOptions}"
+                                                        Spacing="{DynamicResource ColumnChooserItemSpacing}">
+                                                <Border Height="{DynamicResource ColumnChooserDividerHeight}"
+                                                        Background="{DynamicResource MainWindowBorderColor}"
+                                                        Margin="{DynamicResource ColumnChooserDividerMargin}"/>
+                                                <TextBlock Text="{DynamicResource GroupingFlyoutCustomTagsTitleText}"
+                                                           Foreground="{DynamicResource SectionHeaderColor}"
+                                                           FontSize="{DynamicResource LabelFontSize}"
+                                                           FontWeight="SemiBold"
+                                                           Margin="{DynamicResource ColumnChooserHeaderMargin}"/>
+                                                <ItemsControl ItemsSource="{Binding Grouping.CustomTagOptions}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:TrackGridGroupingOptionViewModel">
+                                                            <RadioButton GroupName="TrackGridGroupingFlyout"
+                                                                         Content="{Binding DisplayName}"
+                                                                         IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                         FontSize="{DynamicResource BodyFontSize}"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </ScrollViewer>
                                     <Border Height="{DynamicResource ColumnChooserDividerHeight}"
                                             Background="{DynamicResource MainWindowBorderColor}"
                                             Margin="{DynamicResource ColumnChooserDividerMargin}"/>
