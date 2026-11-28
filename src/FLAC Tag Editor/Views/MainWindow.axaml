@@ -240,6 +240,43 @@
             <Setter Property="Background" Value="{DynamicResource ToolbarActiveButtonBackgroundColor}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ToolbarActiveButtonBorderColor}"/>
         </Style>
+        <Style Selector="Button.action-bar-button">
+            <Setter Property="MinHeight" Value="{DynamicResource ActionBarButtonMinHeight}"/>
+            <Setter Property="Padding" Value="{DynamicResource ActionBarButtonPadding}"/>
+            <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.action-bar-primary">
+            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.action-bar-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonHoverBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+        </Style>
+        <Style Selector="Button.action-bar-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonPressedBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+        </Style>
+        <Style Selector="Button.action-bar-danger">
+            <Setter Property="Background" Value="{DynamicResource DangerActionButtonBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerActionButtonBorderColor}"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+        </Style>
+        <Style Selector="Button.action-bar-danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerActionButtonHoverBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerActionButtonBorderColor}"/>
+        </Style>
+        <Style Selector="Button.action-bar-danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerActionButtonPressedBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerActionButtonBorderColor}"/>
+        </Style>
         <Style Selector="DataGrid#TracksDataGrid DataGridRowGroupHeader">
             <Setter Property="Background" Value="{DynamicResource TrackGridGroupHeaderBackgroundColor}"/>
             <Setter Property="Foreground" Value="{DynamicResource TrackGridGroupHeaderForegroundColor}"/>
@@ -304,25 +341,6 @@
                     <Button Content="{DynamicResource ClearTrackListButtonText}"
                             Command="{Binding ClearTrackListCommand}"
                             ToolTip.Tip="{DynamicResource ClearTrackListToolTip}"/>
-
-                    <Border Width="{DynamicResource ToolbarSeparatorWidth}"
-                            Height="{DynamicResource ToolbarSeparatorHeight}"
-                            Background="{DynamicResource MainWindowBorderColor}"
-                            Margin="{DynamicResource ToolbarSeparatorMargin}"
-                            VerticalAlignment="Center"/>
-
-                    <Button Content="{DynamicResource SaveSelectedButtonText}"
-                            Command="{Binding SaveSelectedCommand}"
-                            ToolTip.Tip="{DynamicResource SaveSelectedToolTip}"/>
-                    <Button Content="{DynamicResource SaveAllButtonText}"
-                            Command="{Binding SaveAllCommand}"
-                            ToolTip.Tip="{DynamicResource SaveAllToolTip}"/>
-                    <Button Content="{DynamicResource RevertSelectedButtonText}"
-                            Command="{Binding RevertSelectedCommand}"
-                            ToolTip.Tip="{DynamicResource RevertSelectedToolTip}"/>
-                    <Button Content="{DynamicResource RevertAllButtonText}"
-                            Command="{Binding RevertAllCommand}"
-                            ToolTip.Tip="{DynamicResource RevertAllToolTip}"/>
 
                     <Border Width="{DynamicResource ToolbarSeparatorWidth}"
                             Height="{DynamicResource ToolbarSeparatorHeight}"
@@ -539,16 +557,19 @@
             </Grid>
         </Border>
 
-        <!-- 下部簡易 FLAC プレーヤーバー -->
+        <!-- 下部バー（左：簡易 FLAC プレーヤー、右：保存・破棄アクション領域） -->
         <Border DockPanel.Dock="Bottom"
-                DataContext="{Binding AudioPlayer}"
-                x:DataType="vm:AudioPlayerViewModel"
                 Background="{DynamicResource PlayerBarBackgroundColor}"
                 BorderBrush="{DynamicResource MainWindowBorderColor}"
-                BorderThickness="{DynamicResource TopBorderThickness}"
-                Padding="{DynamicResource PlayerBarPadding}">
-            <Grid ColumnDefinitions="Auto,Auto,*,Auto"
-                  ColumnSpacing="{DynamicResource PlayerBarSectionSpacing}">
+                BorderThickness="{DynamicResource TopBorderThickness}">
+            <Grid ColumnDefinitions="*,Auto">
+                <!-- 左：簡易 FLAC プレーヤー領域 -->
+                <Border Grid.Column="0"
+                        DataContext="{Binding AudioPlayer}"
+                        x:DataType="vm:AudioPlayerViewModel"
+                        Padding="{DynamicResource PlayerBarPadding}">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto"
+                          ColumnSpacing="{DynamicResource PlayerBarSectionSpacing}">
                 <!-- 再生・一時停止・停止・前/次トラック -->
                 <StackPanel Grid.Column="0"
                             Orientation="Horizontal"
@@ -712,6 +733,36 @@
                                FontSize="{DynamicResource LabelFontSize}"
                                VerticalAlignment="Center"/>
                 </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 右：保存・破棄アクション領域（プレーヤーおよび右ペイン ScrollViewer と分離して常時表示） -->
+                <Border Grid.Column="1"
+                        Background="{DynamicResource ActionBarBackgroundColor}"
+                        BorderBrush="{DynamicResource MainWindowBorderColor}"
+                        BorderThickness="{DynamicResource LeftBorderThickness}"
+                        Padding="{DynamicResource ActionBarPadding}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="{DynamicResource ActionBarButtonSpacing}"
+                                VerticalAlignment="Center">
+                        <Button Content="{DynamicResource RevertAllButtonText}"
+                                Command="{Binding RevertAllCommand}"
+                                ToolTip.Tip="{DynamicResource RevertAllToolTip}"
+                                Classes="action-bar-button action-bar-danger"/>
+                        <Button Content="{DynamicResource RevertSelectedButtonText}"
+                                Command="{Binding RevertSelectedCommand}"
+                                ToolTip.Tip="{DynamicResource RevertSelectedToolTip}"
+                                Classes="action-bar-button action-bar-danger"/>
+                        <Button Content="{DynamicResource SaveAllButtonText}"
+                                Command="{Binding SaveAllCommand}"
+                                ToolTip.Tip="{DynamicResource SaveAllToolTip}"
+                                Classes="action-bar-button action-bar-primary"/>
+                        <Button Content="{DynamicResource SaveSelectedButtonText}"
+                                Command="{Binding SaveSelectedCommand}"
+                                ToolTip.Tip="{DynamicResource SaveSelectedToolTip}"
+                                Classes="action-bar-button action-bar-primary"/>
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 
@@ -1058,6 +1109,7 @@
                               views:DataGridPasteBehavior.PasteCommand="{Binding PasteTsvCommand}"
                               views:DataGridSelectionBehavior.ScrollSelectedItemIntoView="True"
                               views:DataGridSelectionBehavior.SelectedItems="{Binding SelectedTracks}"
+                              views:DataGridSelectionBehavior.TrackOrderHost="{Binding}"
                               views:DataGridColumnSettingsBehavior.ColumnSettings="{Binding ColumnSettings}"
                               views:DataGridGroupingBehavior.Grouping="{Binding Grouping}">
                     <DataGrid.ContextMenu>

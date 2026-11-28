@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace FLAC_Tag_Editor.ViewModels;
 
-public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDisposable
+public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITrackVisualOrderHost, IDisposable
 {
     private const string OpenFolderDialogTitle = "FLACフォルダを選択";
     private const string AppendFolderDialogTitle = "追加するFLACフォルダを選択";
@@ -53,6 +53,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     private CancellationTokenSource? _saveCts;
     private CancellationTokenSource? _artworkCts;
     private CancellationTokenSource? _settingsLoadCts;
+    private Func<IReadOnlyList<TrackItemViewModel>>? _displayedTrackOrderProvider;
     private bool _isUpdatingExternalValidation;
     private bool _isUpdatingSelectedTracks;
     private bool _isBatchUpdatingTracks;
@@ -436,6 +437,12 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         DetailPane.FlushPendingSaveSync();
         CustomTagCatalog.FlushPendingSaveSync();
         AudioPlayer.FlushPendingSaveSync();
+    }
+
+    /// <inheritdoc />
+    public void SetDisplayedTrackOrderProvider(Func<IReadOnlyList<TrackItemViewModel>>? provider)
+    {
+        _displayedTrackOrderProvider = provider;
     }
 
     [RelayCommand(CanExecute = nameof(CanOpen))]
@@ -1155,7 +1162,9 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
     [RelayCommand(CanExecute = nameof(CanSaveSelected))]
     private async Task SaveSelectedAsync()
     {
-        var dirtySelectedTracks = GetSelectedTracksSnapshot()
+        var selectedTracks = GetSelectedTracksSnapshot();
+        var isSingleSelection = selectedTracks.Count == 1;
+        var dirtySelectedTracks = selectedTracks
             .Where(t => t.IsDirty)
             .ToList();
         if (dirtySelectedTracks.Count == 0)
@@ -1169,9 +1178,54 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
             return;
         }
 
-        await SaveTracksCoreAsync(
+        // 保存に伴うグループ再整理・フィルタ再評価で順序が変わる前に次行のトラック参照を特定する
+        var nextTrack = isSingleSelection
+            ? ResolveNextDisplayedTrack(selectedTracks[0])
+            : null;
+
+        var succeeded = await SaveTracksCoreAsync(
             dirtySelectedTracks,
             useSingleFileNameStatus: dirtySelectedTracks.Count == 1);
+
+        if (succeeded
+            && isSingleSelection
+            && nextTrack is not null
+            && DisplayedTracks.Contains(nextTrack))
+        {
+            SelectedTrack = nextTrack;
+            ReplaceSelectedTracks([nextTrack]);
+        }
+    }
+
+    private TrackItemViewModel? ResolveNextDisplayedTrack(TrackItemViewModel currentTrack)
+    {
+        IReadOnlyList<TrackItemViewModel>? orderedTracks = null;
+        if (_displayedTrackOrderProvider is not null)
+        {
+            try
+            {
+                orderedTracks = _displayedTrackOrderProvider();
+            }
+            catch
+            {
+                orderedTracks = null;
+            }
+        }
+
+        if (orderedTracks is null || orderedTracks.Count == 0)
+        {
+            orderedTracks = DisplayedTracks;
+        }
+
+        for (var i = 0; i < orderedTracks.Count; i++)
+        {
+            if (ReferenceEquals(orderedTracks[i], currentTrack))
+            {
+                return i + 1 < orderedTracks.Count ? orderedTracks[i + 1] : null;
+            }
+        }
+
+        return null;
     }
 
     [RelayCommand(CanExecute = nameof(CanSaveAll))]
@@ -2479,6 +2533,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, IDi
         }
 
         _disposed = true;
+        _displayedTrackOrderProvider = null;
         CustomTagCatalog.DefinitionsChanged -= OnCustomTagDefinitionsChanged;
         SelectedTracks.CollectionChanged -= OnSelectedTracksCollectionChanged;
         _loadCts?.Cancel();

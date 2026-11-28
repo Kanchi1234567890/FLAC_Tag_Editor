@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Runtime.CompilerServices;
 using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using FLAC_Tag_Editor.ViewModels;
@@ -28,10 +29,16 @@ public static class DataGridSelectionBehavior
             "SelectedItems",
             typeof(DataGridSelectionBehavior));
 
+    public static readonly AttachedProperty<ITrackVisualOrderHost?> TrackOrderHostProperty =
+        AvaloniaProperty.RegisterAttached<DataGrid, ITrackVisualOrderHost?>(
+            "TrackOrderHost",
+            typeof(DataGridSelectionBehavior));
+
     static DataGridSelectionBehavior()
     {
         ScrollSelectedItemIntoViewProperty.Changed.AddClassHandler<DataGrid>(OnScrollSelectedItemIntoViewChanged);
         SelectedItemsProperty.Changed.AddClassHandler<DataGrid>(OnSelectedItemsChanged);
+        TrackOrderHostProperty.Changed.AddClassHandler<DataGrid>(OnTrackOrderHostChanged);
     }
 
     public static bool GetScrollSelectedItemIntoView(DataGrid element) =>
@@ -45,6 +52,12 @@ public static class DataGridSelectionBehavior
 
     public static void SetSelectedItems(DataGrid element, IList? value) =>
         element.SetValue(SelectedItemsProperty, value);
+
+    public static ITrackVisualOrderHost? GetTrackOrderHost(DataGrid element) =>
+        element.GetValue(TrackOrderHostProperty);
+
+    public static void SetTrackOrderHost(DataGrid element, ITrackVisualOrderHost? value) =>
+        element.SetValue(TrackOrderHostProperty, value);
 
     private static void OnScrollSelectedItemIntoViewChanged(DataGrid dataGrid, AvaloniaPropertyChangedEventArgs e)
     {
@@ -83,10 +96,27 @@ public static class DataGridSelectionBehavior
         }
     }
 
+    private static void OnTrackOrderHostChanged(DataGrid dataGrid, AvaloniaPropertyChangedEventArgs e)
+    {
+        var state = SyncStates.GetOrCreateValue(dataGrid);
+        DetachTrackOrderHost(state);
+
+        var newHost = e.NewValue as ITrackVisualOrderHost;
+        state.TrackOrderHost = newHost;
+        UpdateSelectionChangedSubscription(dataGrid);
+
+        if (newHost is not null)
+        {
+            AttachTrackOrderHost(dataGrid, state);
+        }
+    }
+
     private static void UpdateSelectionChangedSubscription(DataGrid dataGrid)
     {
         var state = SyncStates.GetOrCreateValue(dataGrid);
-        var needsSubscription = GetScrollSelectedItemIntoView(dataGrid) || state.BoundList is not null;
+        var needsSubscription = GetScrollSelectedItemIntoView(dataGrid)
+                                || state.BoundList is not null
+                                || state.TrackOrderHost is not null;
 
         if (needsSubscription && !state.IsSelectionChangedSubscribed)
         {
@@ -110,6 +140,7 @@ public static class DataGridSelectionBehavior
         if (sender is DataGrid dataGrid && SyncStates.TryGetValue(dataGrid, out var state))
         {
             DetachCollectionChanged(state);
+            DetachTrackOrderHost(state);
         }
     }
 
@@ -125,6 +156,11 @@ public static class DataGridSelectionBehavior
             state.ObservableList = observable;
             state.CollectionChangedHandler = (_, _) => SyncFromViewModelToDataGrid(dataGrid, state);
             observable.CollectionChanged += state.CollectionChangedHandler;
+        }
+
+        if (state.TrackOrderHost is not null)
+        {
+            AttachTrackOrderHost(dataGrid, state);
         }
 
         if (state.BoundList is { Count: > 0 })
@@ -309,6 +345,75 @@ public static class DataGridSelectionBehavior
         state.CollectionChangedHandler = null;
     }
 
+    private static void AttachTrackOrderHost(DataGrid dataGrid, SelectionSyncState state)
+    {
+        if (state.TrackOrderHost is null)
+        {
+            return;
+        }
+
+        var gridRef = new WeakReference<DataGrid>(dataGrid);
+        state.TrackOrderHost.SetDisplayedTrackOrderProvider(() =>
+            gridRef.TryGetTarget(out var targetGrid)
+                ? CollectDisplayedTracksInVisualOrder(targetGrid)
+                : Array.Empty<TrackItemViewModel>());
+    }
+
+    private static void DetachTrackOrderHost(SelectionSyncState state)
+    {
+        state.TrackOrderHost?.SetDisplayedTrackOrderProvider(null);
+    }
+
+    private static IReadOnlyList<TrackItemViewModel> CollectDisplayedTracksInVisualOrder(DataGrid dataGrid)
+    {
+        var result = new List<TrackItemViewModel>();
+        var seen = new HashSet<TrackItemViewModel>(ReferenceEqualityComparer.Instance);
+
+        if (dataGrid.CollectionView is { IsGrouping: true, Groups: { Count: > 0 } groups })
+        {
+            CollectFromGroups(groups, result, seen);
+            if (result.Count > 0)
+            {
+                return result;
+            }
+        }
+
+        IEnumerable? source = dataGrid.CollectionView ?? dataGrid.ItemsSource;
+        if (source is not null)
+        {
+            foreach (var item in source)
+            {
+                if (item is TrackItemViewModel track && seen.Add(track))
+                {
+                    result.Add(track);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static void CollectFromGroups(
+        IEnumerable groups,
+        List<TrackItemViewModel> result,
+        HashSet<TrackItemViewModel> seen)
+    {
+        foreach (var entry in groups)
+        {
+            if (entry is DataGridCollectionViewGroup group)
+            {
+                if (group.Items is not null)
+                {
+                    CollectFromGroups(group.Items, result, seen);
+                }
+            }
+            else if (entry is TrackItemViewModel track && seen.Add(track))
+            {
+                result.Add(track);
+            }
+        }
+    }
+
     private static HashSet<object> CollectAvailableItemSet(DataGrid dataGrid)
     {
         var result = new HashSet<object>(ReferenceEqualityComparer.Instance);
@@ -387,6 +492,7 @@ public static class DataGridSelectionBehavior
         public IList? BoundList { get; set; }
         public INotifyCollectionChanged? ObservableList { get; set; }
         public NotifyCollectionChangedEventHandler? CollectionChangedHandler { get; set; }
+        public ITrackVisualOrderHost? TrackOrderHost { get; set; }
         public bool IsSyncing { get; set; }
         public bool IsSelectionChangedSubscribed { get; set; }
         public object? LastScrolledItem { get; set; }

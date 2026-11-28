@@ -11,7 +11,7 @@
     <!-- MainWindow / Size -->
     <x:Double x:Key="MainWindowWidth">1280</x:Double>
     <x:Double x:Key="MainWindowHeight">760</x:Double>
-    <x:Double x:Key="MainWindowMinWidth">900</x:Double>
+    <x:Double x:Key="MainWindowMinWidth">1000</x:Double>
     <x:Double x:Key="MainWindowMinHeight">540</x:Double>
     <x:Boolean x:Key="MainWindowCanResize">True</x:Boolean>
     <WindowState x:Key="MainWindowDefaultState">Maximized</WindowState>
@@ -62,6 +62,15 @@
     <SolidColorBrush x:Key="SyncButtonBackgroundColor" Color="#FF2B4C7E"/>
     <SolidColorBrush x:Key="SyncButtonBorderColor" Color="#FF78B7FF"/>
     <SolidColorBrush x:Key="PlayerBarBackgroundColor" Color="#FF222226"/>
+    <SolidColorBrush x:Key="ActionBarBackgroundColor" Color="#FF26262B"/>
+    <SolidColorBrush x:Key="PrimarySaveButtonBackgroundColor" Color="#FF2B4C7E"/>
+    <SolidColorBrush x:Key="PrimarySaveButtonBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="PrimarySaveButtonHoverBackgroundColor" Color="#FF355C96"/>
+    <SolidColorBrush x:Key="PrimarySaveButtonPressedBackgroundColor" Color="#FF233E68"/>
+    <SolidColorBrush x:Key="DangerActionButtonBackgroundColor" Color="#FF4E2D38"/>
+    <SolidColorBrush x:Key="DangerActionButtonBorderColor" Color="#FFE58A9B"/>
+    <SolidColorBrush x:Key="DangerActionButtonHoverBackgroundColor" Color="#FF643A48"/>
+    <SolidColorBrush x:Key="DangerActionButtonPressedBackgroundColor" Color="#FF3E222B"/>
     <SolidColorBrush x:Key="PlayerPrimaryButtonBackgroundColor" Color="#FF2B4C7E"/>
     <SolidColorBrush x:Key="PlayerPrimaryButtonBorderColor" Color="#FF78B7FF"/>
     <SolidColorBrush x:Key="PlayerStatusBadgeBackgroundColor" Color="#26FFFFFF"/>
@@ -137,18 +146,19 @@
     <x:Double x:Key="CustomTagManagerVisibleColWidth">48</x:Double>
     <x:Double x:Key="CustomTagManagerOrderHeaderWidth">90</x:Double>
     <x:Double x:Key="CustomTagManagerActionButtonWidth">26</x:Double>
-    <x:Double x:Key="PlayerTransportButtonSize">30</x:Double>
-    <x:Double x:Key="PlayerPlayPauseButtonSize">34</x:Double>
-    <x:Double x:Key="PlayerMuteButtonSize">28</x:Double>
+    <x:Double x:Key="PlayerTransportButtonSize">28</x:Double>
+    <x:Double x:Key="PlayerPlayPauseButtonSize">32</x:Double>
+    <x:Double x:Key="PlayerMuteButtonSize">26</x:Double>
     <x:Double x:Key="PlayerIconSize">13</x:Double>
     <x:Double x:Key="PlayerPlayIconSize">14</x:Double>
     <x:Double x:Key="PlayerMiniIconSize">10</x:Double>
-    <x:Double x:Key="PlayerTrackInfoMinWidth">150</x:Double>
-    <x:Double x:Key="PlayerTrackInfoMaxWidth">260</x:Double>
-    <x:Double x:Key="PlayerTimeTextMinWidth">44</x:Double>
-    <x:Double x:Key="PlayerSeekSliderMinWidth">140</x:Double>
-    <x:Double x:Key="PlayerVolumeSliderWidth">88</x:Double>
-    <x:Double x:Key="PlayerVolumeTextMinWidth">44</x:Double>
+    <x:Double x:Key="PlayerTrackInfoMinWidth">110</x:Double>
+    <x:Double x:Key="PlayerTrackInfoMaxWidth">200</x:Double>
+    <x:Double x:Key="PlayerTimeTextMinWidth">38</x:Double>
+    <x:Double x:Key="PlayerSeekSliderMinWidth">80</x:Double>
+    <x:Double x:Key="PlayerVolumeSliderWidth">68</x:Double>
+    <x:Double x:Key="PlayerVolumeTextMinWidth">38</x:Double>
+    <x:Double x:Key="ActionBarButtonMinHeight">28</x:Double>
     <x:Double x:Key="ReplayGainDialogWidth">780</x:Double>
     <x:Double x:Key="ReplayGainDialogHeight">600</x:Double>
     <x:Double x:Key="ReplayGainDialogMinWidth">640</x:Double>
@@ -187,6 +197,8 @@
     <Thickness x:Key="ToolbarSeparatorMargin">4,0</Thickness>
     <Thickness x:Key="StatusBarPadding">12,6</Thickness>
     <Thickness x:Key="PlayerBarPadding">12,6</Thickness>
+    <Thickness x:Key="ActionBarPadding">12,6</Thickness>
+    <Thickness x:Key="ActionBarButtonPadding">10,5</Thickness>
     <Thickness x:Key="PlayerStatusBadgePadding">6,1</Thickness>
     <Thickness x:Key="PlayerSelectPlayButtonPadding">8,3</Thickness>
     <Thickness x:Key="DetailPanePadding">16</Thickness>
@@ -231,15 +243,17 @@
     <Thickness x:Key="ColumnChooserDividerMargin">0,6,0,6</Thickness>
     <Thickness x:Key="BottomBorderThickness">0,0,0,1</Thickness>
     <Thickness x:Key="TopBorderThickness">0,1,0,0</Thickness>
+    <Thickness x:Key="LeftBorderThickness">1,0,0,0</Thickness>
     <Thickness x:Key="SearchPreviewBorderThickness">0,1,0,1</Thickness>
     <Thickness x:Key="ThinBorderThickness">1</Thickness>
     <Thickness x:Key="DropHighlightBorderThickness">2</Thickness>
     <CornerRadius x:Key="DefaultCornerRadius">4</CornerRadius>
     <x:Double x:Key="ToolbarSpacing">8</x:Double>
     <x:Double x:Key="StatusRightSpacing">16</x:Double>
-    <x:Double x:Key="PlayerBarSectionSpacing">12</x:Double>
+    <x:Double x:Key="PlayerBarSectionSpacing">8</x:Double>
     <x:Double x:Key="PlayerControlSpacing">4</x:Double>
-    <x:Double x:Key="PlayerSeekSpacing">8</x:Double>
+    <x:Double x:Key="PlayerSeekSpacing">6</x:Double>
+    <x:Double x:Key="ActionBarButtonSpacing">6</x:Double>
     <x:Double x:Key="DetailItemSpacing">8</x:Double>
     <x:Double x:Key="SmallItemSpacing">6</x:Double>
     <x:Double x:Key="ArtworkThumbContentSpacing">2</x:Double>
@@ -265,7 +279,7 @@
     <x:String x:Key="ColArtworkHeaderText">Art</x:String>
     <x:String x:Key="SaveSelectedButtonText">保存</x:String>
     <x:String x:Key="SaveAllButtonText">すべて保存</x:String>
-    <x:String x:Key="RevertSelectedButtonText">変更を破棄</x:String>
+    <x:String x:Key="RevertSelectedButtonText">破棄</x:String>
     <x:String x:Key="RevertAllButtonText">すべて破棄</x:String>
     <x:String x:Key="PasteTsvButtonText">貼り付け</x:String>
     <x:String x:Key="PasteTsvContextMenuText">クリップボードから貼り付け (Ctrl+V)</x:String>

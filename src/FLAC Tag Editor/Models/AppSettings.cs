@@ -38,7 +38,7 @@ public sealed class MainWindowSettings
 {
     public const double DefaultWidth = 1280.0;
     public const double DefaultHeight = 760.0;
-    public const double MinWidth = 900.0;
+    public const double MinWidth = 1000.0;
     public const double MinHeight = 540.0;
     public const double MaxDimension = 10000.0;
     public const bool DefaultIsMaximized = true;
