@@ -205,6 +205,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         CustomTagCatalog.DefinitionsChanged += OnCustomTagDefinitionsChanged;
         ColumnSettings.SyncCustomTagDefinitions(CustomTagCatalog.GetSnapshot());
         Grouping.SyncCustomTagDefinitions(CustomTagCatalog.GetSnapshot());
+        BulkTagEditor = CreateBulkTagEditorViewModel();
         SearchReplace = CreateSearchReplaceViewModel();
         AudioPlayer = new AudioPlayerViewModel(
             getDisplayedTracks: () => DisplayedTracks,
@@ -286,6 +287,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         DetailPane = new DetailPaneLayoutViewModel(_appSettingsService, message => StatusMessage = message);
         CustomTagCatalog = new CustomTagCatalogViewModel(_customTagDefinitionService, message => StatusMessage = message);
         CustomTagCatalog.DefinitionsChanged += OnCustomTagDefinitionsChanged;
+        BulkTagEditor = CreateBulkTagEditorViewModel();
         SearchReplace = CreateSearchReplaceViewModel();
         AudioPlayer = new AudioPlayerViewModel(
             audioPlayerService: _audioPlayerService,
@@ -319,6 +321,8 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     public DetailPaneLayoutViewModel DetailPane { get; }
 
     public CustomTagCatalogViewModel CustomTagCatalog { get; }
+
+    public BulkTagEditorViewModel BulkTagEditor { get; }
 
     public AudioPlayerViewModel AudioPlayer { get; }
 
@@ -1355,6 +1359,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         }
 
         Grouping.SyncCustomTagDefinitions(snapshot);
+        BulkTagEditor.SyncCustomTagDefinitions(CustomTagCatalog.Definitions, GetSelectedTracksSnapshot());
 
         SearchReplace.RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
         if (SearchReplace.IsOpen && !SearchReplace.IsExecutingReplace)
@@ -1514,6 +1519,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             _isBatchUpdatingTracks = false;
         }
 
+        BulkTagEditor.ResetDraftAll();
         RefreshDirtyState();
         Grouping.RequestRefresh();
         SearchReplace.RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
@@ -1549,6 +1555,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             _isBatchUpdatingTracks = false;
         }
 
+        BulkTagEditor.ResetDraftAll();
         RefreshDirtyState();
         Grouping.RequestRefresh();
         SearchReplace.RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
@@ -1975,6 +1982,10 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             UpdateSelectionDerivedState();
             ClearAllReplayGainCommand.NotifyCanExecuteChanged();
         }
+        else if (HasMultipleSelectedTracks && IsBulkEditableTrackProperty(e.PropertyName))
+        {
+            UpdateSelectionDerivedState();
+        }
 
         if (SearchReplace.IsOpen
             && !SearchReplace.IsExecutingReplace
@@ -2005,18 +2016,21 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     partial void OnIsLoadingChanged(bool value)
     {
         SearchReplace.NotifyCommandStates();
+        BulkTagEditor.NotifyCommandStates();
         AudioPlayer.NotifyExternalContextChanged();
     }
 
     partial void OnIsSavingChanged(bool value)
     {
         SearchReplace.NotifyCommandStates();
+        BulkTagEditor.NotifyCommandStates();
         AudioPlayer.NotifyExternalContextChanged();
     }
 
     partial void OnIsArtworkLoadingChanged(bool value)
     {
         SearchReplace.NotifyCommandStates();
+        BulkTagEditor.NotifyCommandStates();
         AudioPlayer.NotifyExternalContextChanged();
     }
 
@@ -2047,6 +2061,51 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             onFilterChanged: SyncDisplayedTracks,
             onReplaceApplied: OnSearchReplaceApplied,
             getCustomTagDefinitions: () => CustomTagCatalog.Definitions);
+    }
+
+    private BulkTagEditorViewModel CreateBulkTagEditorViewModel()
+    {
+        return new BulkTagEditorViewModel(
+            detailPane: DetailPane,
+            customTagCatalog: CustomTagCatalog,
+            isBusy: () => IsBusy,
+            runBatchUpdate: RunBatchTrackUpdate,
+            onApplied: OnBulkTagsApplied);
+    }
+
+    private void RunBatchTrackUpdate(Action action)
+    {
+        _isBatchUpdatingTracks = true;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            _isBatchUpdatingTracks = false;
+        }
+    }
+
+    private void OnBulkTagsApplied(BulkTagApplyResult result)
+    {
+        RefreshDirtyState();
+        if (SearchReplace.IsOpen && !SearchReplace.IsExecutingReplace)
+        {
+            SearchReplace.RefreshResults(notifyFilter: true);
+        }
+
+        if (result.UpdatedTrackCount == 0)
+        {
+            StatusMessage = "適用によるタグ値の変更はありませんでした";
+        }
+        else if (result.UpdatedTrackCount < result.SelectedTrackCount)
+        {
+            StatusMessage = $"選択中 {result.SelectedTrackCount} 曲へ {result.AppliedFieldCount} 項目を一括適用しました（変更 {result.UpdatedTrackCount} 曲・未保存）";
+        }
+        else
+        {
+            StatusMessage = $"選択中 {result.SelectedTrackCount} 曲へ {result.AppliedFieldCount} 項目を一括適用しました（未保存）";
+        }
     }
 
     private void SelectTrackFromSearch(TrackItemViewModel track)
@@ -2132,6 +2191,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         var newCount = selectedTracks.Count;
         var hasDirty = false;
         var hasValidDirty = false;
+        var selectedDirtyCount = 0;
         var hasArtwork = false;
         var hasReplayGain = false;
         var withArtworkCount = 0;
@@ -2145,6 +2205,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             if (track.IsDirty)
             {
                 hasDirty = true;
+                selectedDirtyCount++;
                 if (!track.HasValidationErrors)
                 {
                     hasValidDirty = true;
@@ -2210,6 +2271,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         CalculateReplayGainSelectedCommand.NotifyCanExecuteChanged();
         ClearSelectedReplayGainCommand.NotifyCanExecuteChanged();
         NotifyArtworkCommandStates();
+        BulkTagEditor.UpdateSelection(selectedTracks, selectedDirtyCount);
     }
 
     private void NotifyArtworkCommandStates()
@@ -2382,6 +2444,19 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
             or nameof(TrackItemViewModel.Comment)
             or TrackItemViewModel.CustomTagsChangedPropertyName
             or nameof(TrackItemViewModel.IsDirty);
+    }
+
+    private static bool IsBulkEditableTrackProperty(string? propertyName)
+    {
+        return propertyName is nameof(TrackItemViewModel.Artist)
+            or nameof(TrackItemViewModel.Album)
+            or nameof(TrackItemViewModel.AlbumArtist)
+            or nameof(TrackItemViewModel.TrackCount)
+            or nameof(TrackItemViewModel.DiscNumber)
+            or nameof(TrackItemViewModel.DiscCount)
+            or nameof(TrackItemViewModel.Year)
+            or nameof(TrackItemViewModel.Genre)
+            or nameof(TrackItemViewModel.Comment);
     }
 
     private (
@@ -2650,6 +2725,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         Grouping.Dispose();
         DetailPane.Dispose();
         CustomTagCatalog.Dispose();
+        BulkTagEditor.Dispose();
         AudioPlayer.Dispose();
 
         ClearTracks();

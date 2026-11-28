@@ -95,6 +95,12 @@
     <SolidColorBrush x:Key="FilenameLiteralChipBorderColor" Color="#FF52525C"/>
     <SolidColorBrush x:Key="FilenameExtensionBadgeBackgroundColor" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="FilenameExtensionBadgeBorderColor" Color="#55A6A6AE"/>
+    <SolidColorBrush x:Key="BulkEditBannerBackgroundColor" Color="#FF262D3A"/>
+    <SolidColorBrush x:Key="BulkEditBannerBorderColor" Color="#6678B7FF"/>
+    <SolidColorBrush x:Key="BulkEditBannerActiveBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="BulkModifiedFieldBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="BulkClearedFieldBorderColor" Color="#FFE58A9B"/>
+    <SolidColorBrush x:Key="BulkClearedBadgeForegroundColor" Color="#FFE58A9B"/>
 
     <!-- Player Vector Icons (24x24 closed paths) -->
     <StreamGeometry x:Key="PlayerPlayIconGeometry">M8,5.14V19.14L19,12.14L8,5.14Z</StreamGeometry>
@@ -189,6 +195,7 @@
     <x:Double x:Key="FilenameFormatTagComboWidth">185</x:Double>
     <x:Double x:Key="FilenameFormatZeroPadComboWidth">96</x:Double>
     <x:Double x:Key="FilenameFormatChipButtonSize">22</x:Double>
+    <x:Double x:Key="BulkInlineActionButtonSize">18</x:Double>
 
     <!-- DataGrid Column Widths -->
     <DataGridLength x:Key="ColDirtyWidth">28</DataGridLength>
@@ -236,6 +243,8 @@
     <Thickness x:Key="FieldLabelMargin">0,6,0,2</Thickness>
     <Thickness x:Key="CounterSeparatorMargin">4,0</Thickness>
     <Thickness x:Key="DirtyBannerPadding">10,6</Thickness>
+    <Thickness x:Key="BulkBannerPadding">10,8</Thickness>
+    <Thickness x:Key="BulkInlineActionButtonMargin">0,0,2,0</Thickness>
     <Thickness x:Key="CustomTagCardPadding">8</Thickness>
     <Thickness x:Key="CustomTagCardMargin">0,0,0,8</Thickness>
     <Thickness x:Key="CustomTagManagerDescriptionMargin">0,0,0,12</Thickness>
@@ -532,5 +541,16 @@
     <x:String x:Key="FilenameFormatColAfterHeader">変更後ファイル名</x:String>
     <x:String x:Key="FilenameFormatColStatusHeader">状態</x:String>
     <x:String x:Key="FilenameFormatUncommittedHintText">※ 適用時は未保存変更として反映されます（確認後に「保存」または Ctrl+S で確定）</x:String>
+    <x:String x:Key="BulkEditResetDraftButtonText">リセット</x:String>
+    <x:String x:Key="BulkEditResetDraftToolTip">未適用の入力・クリア指定を破棄し、選択中トラックの現在の値に戻します</x:String>
+    <x:String x:Key="BulkEditApplyToolTip">変更またはクリアを指定した項目のみ、選択中のすべてのトラックへ一括反映します（未保存状態になります）</x:String>
+    <x:String x:Key="BulkEditInlineClearButtonText">×</x:String>
+    <x:String x:Key="BulkEditInlineClearToolTip">この項目を空にクリアする対象にします</x:String>
+    <x:String x:Key="BulkEditInlineResetButtonText">↺</x:String>
+    <x:String x:Key="BulkEditInlineResetToolTip">この項目の変更・クリア指定を取り消して元の値を維持します</x:String>
+    <x:String x:Key="BulkEditPerTrackPlaceholder">&lt;個別項目（一括編集対象外）&gt;</x:String>
+    <x:String x:Key="BulkEditPerTrackShortPlaceholder">&lt;個別&gt;</x:String>
+    <x:String x:Key="BulkEditPerTrackToolTip">トラックごとに固有の項目のため、一括編集では変更されません（単一選択時または一覧セルで編集可能）</x:String>
+    <x:String x:Key="BulkEditKeyboardHintText">Enter で一括適用（コメント欄は Ctrl+Enter）</x:String>
 
 </ResourceDictionary>
