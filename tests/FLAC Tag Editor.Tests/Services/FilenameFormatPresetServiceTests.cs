@@ -24,7 +24,7 @@ public sealed class FilenameFormatPresetServiceTests
             Assert.False(loaded.HasLoadError);
             Assert.NotEmpty(loaded.Presets);
             Assert.Equal(loaded.Presets[0].Id, loaded.SelectedPresetId);
-            Assert.Equal(InvalidFileNameCharMode.ReplaceWithUnderscore, loaded.InvalidCharMode);
+            Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, loaded.InvalidCharMode);
         }
         finally
         {
@@ -61,14 +61,14 @@ public sealed class FilenameFormatPresetServiceTests
             await service.SaveAsync(
                 presets: [customPreset],
                 selectedPresetId: customPreset.Id,
-                invalidCharMode: InvalidFileNameCharMode.ConvertToFullWidth);
+                invalidCharMode: InvalidFileNameCharMode.ReplaceWithUnderscore);
 
             Assert.True(File.Exists(filePath));
 
             var loaded = await service.LoadAsync();
             Assert.True(loaded.IsLoadedFromFile);
             Assert.False(loaded.HasLoadError);
-            Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, loaded.InvalidCharMode);
+            Assert.Equal(InvalidFileNameCharMode.ReplaceWithUnderscore, loaded.InvalidCharMode);
             Assert.Equal("custom-preset-1", loaded.SelectedPresetId);
             var preset = Assert.Single(loaded.Presets);
             Assert.Equal("カスタム書式", preset.Name);
@@ -106,6 +106,7 @@ public sealed class FilenameFormatPresetServiceTests
             Assert.True(loaded.HasLoadError);
             Assert.False(string.IsNullOrWhiteSpace(loaded.ErrorMessage));
             Assert.NotEmpty(loaded.Presets);
+            Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, loaded.InvalidCharMode);
         }
         finally
         {

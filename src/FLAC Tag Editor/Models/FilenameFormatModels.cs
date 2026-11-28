@@ -131,12 +131,12 @@ public enum FilenameFormatSegmentKind
 public enum InvalidFileNameCharMode
 {
     /// <summary>
-    /// アンダースコア（<c>_</c>）に置換する（既定）。
+    /// アンダースコア（<c>_</c>）に置換する。
     /// </summary>
     ReplaceWithUnderscore = 0,
 
     /// <summary>
-    /// 対応する全角記号（<c>／ ＼ ： ＊ ？ ＂ ＜ ＞ ｜</c>）に変換する。
+    /// 対応する全角記号（<c>／ ＼ ： ＊ ？ ＂ ＜ ＞ ｜</c>）に変換する（既定）。
     /// </summary>
     ConvertToFullWidth,
 
@@ -164,19 +164,35 @@ public sealed record InvalidFileNameCharOption(
 /// </summary>
 public static class InvalidFileNameCharModeExtensions
 {
+    public const InvalidFileNameCharMode DefaultMode = InvalidFileNameCharMode.ConvertToFullWidth;
     public const string ReplaceWithUnderscoreSettingKey = "ReplaceWithUnderscore";
     public const string ConvertToFullWidthSettingKey = "ConvertToFullWidth";
     public const string RemoveSettingKey = "Remove";
     public const string NoneSettingKey = "None";
-    public const string DefaultSettingKey = ReplaceWithUnderscoreSettingKey;
+    public const string DefaultSettingKey = ConvertToFullWidthSettingKey;
 
     public static IReadOnlyList<InvalidFileNameCharOption> AllOptions { get; } =
     [
-        new(InvalidFileNameCharMode.ReplaceWithUnderscore, ReplaceWithUnderscoreSettingKey, "「_」（アンダースコア）に置換（推奨）"),
-        new(InvalidFileNameCharMode.ConvertToFullWidth, ConvertToFullWidthSettingKey, "全角記号（／ ： ？ 等）に変換"),
+        new(InvalidFileNameCharMode.ConvertToFullWidth, ConvertToFullWidthSettingKey, "全角記号（／ ： ？ 等）に変換（推奨）"),
+        new(InvalidFileNameCharMode.ReplaceWithUnderscore, ReplaceWithUnderscoreSettingKey, "「_」（アンダースコア）に置換"),
         new(InvalidFileNameCharMode.Remove, RemoveSettingKey, "禁止文字を除去"),
         new(InvalidFileNameCharMode.None, NoneSettingKey, "自動置換しない（警告としてスキップ）")
     ];
+
+    public static InvalidFileNameCharOption GetDefaultOption() => AllOptions[0];
+
+    public static InvalidFileNameCharOption GetOption(this InvalidFileNameCharMode mode)
+    {
+        foreach (var option in AllOptions)
+        {
+            if (option.Mode == mode)
+            {
+                return option;
+            }
+        }
+
+        return GetDefaultOption();
+    }
 
     public static string ToSettingKey(this InvalidFileNameCharMode mode)
     {
@@ -194,6 +210,11 @@ public static class InvalidFileNameCharModeExtensions
     {
         var trimmed = rawValue?.Trim();
         if (string.IsNullOrEmpty(trimmed))
+        {
+            return DefaultMode;
+        }
+
+        if (string.Equals(trimmed, ReplaceWithUnderscoreSettingKey, StringComparison.OrdinalIgnoreCase))
         {
             return InvalidFileNameCharMode.ReplaceWithUnderscore;
         }
@@ -213,7 +234,7 @@ public static class InvalidFileNameCharModeExtensions
             return InvalidFileNameCharMode.None;
         }
 
-        return InvalidFileNameCharMode.ReplaceWithUnderscore;
+        return DefaultMode;
     }
 
     /// <summary>

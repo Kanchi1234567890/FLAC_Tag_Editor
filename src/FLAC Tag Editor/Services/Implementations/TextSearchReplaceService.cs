@@ -91,6 +91,13 @@ public sealed class TextSearchReplaceService : ITextSearchReplaceService
             }
         }
 
+        if (isFileName)
+        {
+            replacedTarget = InvalidFileNameCharModeExtensions.SanitizeSegmentValue(
+                replacedTarget,
+                query.InvalidFileNameCharMode);
+        }
+
         var finalText = preservedExtension.Length > 0
             ? replacedTarget + preservedExtension
             : replacedTarget;

@@ -82,7 +82,7 @@ public sealed class FilenameFormatPresetService : IFilenameFormatPresetService, 
                 return new FilenameFormatPresetLoadResult(
                     Presets: defaultPresets,
                     SelectedPresetId: defaultSelectedId,
-                    InvalidCharMode: InvalidFileNameCharMode.ReplaceWithUnderscore,
+                    InvalidCharMode: InvalidFileNameCharModeExtensions.DefaultMode,
                     IsLoadedFromFile: false,
                     HasLoadError: false,
                     SkippedPresetCount: 0);
@@ -91,7 +91,7 @@ public sealed class FilenameFormatPresetService : IFilenameFormatPresetService, 
             return new FilenameFormatPresetLoadResult(
                 Presets: defaultPresets,
                 SelectedPresetId: defaultSelectedId,
-                InvalidCharMode: InvalidFileNameCharMode.ReplaceWithUnderscore,
+                InvalidCharMode: InvalidFileNameCharModeExtensions.DefaultMode,
                 IsLoadedFromFile: false,
                 HasLoadError: true,
                 SkippedPresetCount: 0,

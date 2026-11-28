@@ -238,7 +238,7 @@ public sealed partial class FilenameFormatDialogViewModel : ViewModelBase
     private bool _useAllTracks = true;
 
     [ObservableProperty]
-    private InvalidFileNameCharOption _selectedInvalidCharOption = InvalidFileNameCharModeExtensions.AllOptions[0];
+    private InvalidFileNameCharOption _selectedInvalidCharOption = InvalidFileNameCharModeExtensions.GetDefaultOption();
 
     [ObservableProperty]
     private string _patternSummaryText = string.Empty;
@@ -321,7 +321,7 @@ public sealed partial class FilenameFormatDialogViewModel : ViewModelBase
         ApplyPresetCollection(
             FilenameFormatRules.CreateDefaultPresets(),
             selectedPresetId: FilenameFormatRules.DefaultTrackTitlePresetId,
-            invalidCharMode: InvalidFileNameCharMode.ReplaceWithUnderscore);
+            invalidCharMode: InvalidFileNameCharModeExtensions.DefaultMode);
     }
 
     public BulkObservableCollection<FilenameFormatPreset> Presets { get; } = new();
@@ -478,7 +478,7 @@ public sealed partial class FilenameFormatDialogViewModel : ViewModelBase
     {
         if (value is null)
         {
-            SelectedInvalidCharOption = InvalidFileNameCharModeExtensions.AllOptions[0];
+            SelectedInvalidCharOption = InvalidFileNameCharModeExtensions.GetDefaultOption();
             return;
         }
 
@@ -690,9 +690,7 @@ public sealed partial class FilenameFormatDialogViewModel : ViewModelBase
                                p => string.Equals(p.Id, selectedPresetId, StringComparison.OrdinalIgnoreCase))
                            ?? effectivePresets[0];
 
-        var invalidOption = InvalidFileNameCharModeExtensions.AllOptions
-                                .FirstOrDefault(o => o.Mode == invalidCharMode)
-                            ?? InvalidFileNameCharModeExtensions.AllOptions[0];
+        var invalidOption = invalidCharMode.GetOption();
 
         _isUpdatingPresets = true;
         try
@@ -861,7 +859,7 @@ public sealed partial class FilenameFormatDialogViewModel : ViewModelBase
             ? _selectedTracks
             : _allTracks;
 
-        var mode = SelectedInvalidCharOption?.Mode ?? InvalidFileNameCharMode.ReplaceWithUnderscore;
+        var mode = SelectedInvalidCharOption?.Mode ?? InvalidFileNameCharModeExtensions.DefaultMode;
         var builtItems = FilenameFormatEvaluator.BuildPreviews(
             segments,
             mode,

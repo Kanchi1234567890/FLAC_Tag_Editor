@@ -85,6 +85,9 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
     private bool _preserveFileExtension = true;
 
     [ObservableProperty]
+    private InvalidFileNameCharOption _selectedInvalidCharOption = InvalidFileNameCharMode.None.GetOption();
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFilterActive))]
     private bool _filterMatchingOnly = true;
 
@@ -145,6 +148,8 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
 
     public ObservableCollection<SearchReplacePreviewItem> PreviewItems { get; } = new();
 
+    public IReadOnlyList<InvalidFileNameCharOption> InvalidCharOptions => InvalidFileNameCharModeExtensions.AllOptions;
+
     public bool HasSearchPattern => !string.IsNullOrEmpty(SearchPattern);
 
     public bool HasReplacementText => !string.IsNullOrEmpty(ReplacementText);
@@ -200,7 +205,8 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
                 : null,
             UseRegex = UseRegex,
             IgnoreCase = !IsCaseSensitive,
-            PreserveFileExtension = PreserveFileExtension
+            PreserveFileExtension = PreserveFileExtension,
+            InvalidFileNameCharMode = SelectedInvalidCharOption?.Mode ?? InvalidFileNameCharMode.None
         };
     }
 
@@ -608,6 +614,25 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
     partial void OnPreserveFileExtensionChanged(bool value)
     {
         RefreshResults(notifyFilter: true);
+    }
+
+    partial void OnSelectedInvalidCharOptionChanged(InvalidFileNameCharOption value)
+    {
+        if (value is null)
+        {
+            SelectedInvalidCharOption = InvalidFileNameCharMode.None.GetOption();
+            return;
+        }
+
+        if (_isResetting)
+        {
+            return;
+        }
+
+        if (ShowPreviewPane)
+        {
+            RefreshResults(notifyFilter: false);
+        }
     }
 
     partial void OnFilterMatchingOnlyChanged(bool value)

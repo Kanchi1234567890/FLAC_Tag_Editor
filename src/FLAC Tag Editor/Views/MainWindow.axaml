@@ -829,7 +829,7 @@
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
                               ColumnSpacing="{DynamicResource SmallItemSpacing}">
                             <ToggleButton Grid.Column="0"
-                                          TabIndex="13"
+                                          TabIndex="14"
                                           Content="{DynamicResource SearchToggleReplaceExpandText}"
                                           Classes="search-option"
                                           IsChecked="{Binding IsReplaceVisible, Mode=OneWay}"
@@ -878,7 +878,7 @@
                                     ToolTip.Tip="{DynamicResource SearchNextToolTip}"/>
 
                             <Button Grid.Column="4"
-                                    TabIndex="14"
+                                    TabIndex="15"
                                     Content="{DynamicResource SearchCloseButtonText}"
                                     Command="{Binding CloseCommand}"
                                     Width="{DynamicResource SearchCloseButtonWidth}"
@@ -977,8 +977,34 @@
                                           VerticalAlignment="Center"
                                           ToolTip.Tip="{DynamicResource SearchPreserveExtensionToolTip}"/>
 
-                                <ToggleButton Content="{DynamicResource SearchPreviewToggleText}"
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="{DynamicResource PlayerControlSpacing}"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{Binding IsReplaceVisible}">
+                                    <TextBlock Text="{DynamicResource SearchInvalidCharLabelText}"
+                                               Foreground="{DynamicResource SecondaryTextColor}"
+                                               FontSize="{DynamicResource LabelFontSize}"
+                                               VerticalAlignment="Center"/>
+                                    <ComboBox ItemsSource="{Binding InvalidCharOptions}"
                                               TabIndex="12"
+                                              SelectedItem="{Binding SelectedInvalidCharOption, Mode=TwoWay}"
+                                              IsEnabled="{Binding ShowPreserveExtensionOption}"
+                                              Width="{DynamicResource SearchInvalidCharComboWidth}"
+                                              FontSize="{DynamicResource LabelFontSize}"
+                                              VerticalAlignment="Center"
+                                              ToolTip.Tip="{DynamicResource SearchInvalidCharComboToolTip}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:InvalidFileNameCharOption">
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding DisplayName}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <ToggleButton Content="{DynamicResource SearchPreviewToggleText}"
+                                              TabIndex="13"
                                               IsVisible="{Binding IsReplaceVisible}"
                                               Classes="search-option"
                                               IsChecked="{Binding IsPreviewVisible, Mode=OneWay}"

@@ -191,4 +191,22 @@ public sealed class FilenameFormatEvaluatorTests
         var summary = FilenameFormatEvaluator.FormatPatternSummary(segments, labels);
         Assert.Equal("[TrackNo.:3桁] - [規格品番].flac", summary);
     }
+
+    [Fact]
+    public void InvalidFileNameCharMode_DefaultsToConvertToFullWidth_AndParsesAllModesExplicitly()
+    {
+        Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, InvalidFileNameCharModeExtensions.DefaultMode);
+        Assert.Equal(InvalidFileNameCharModeExtensions.ConvertToFullWidthSettingKey, InvalidFileNameCharModeExtensions.DefaultSettingKey);
+        Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, InvalidFileNameCharModeExtensions.GetDefaultOption().Mode);
+        Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, InvalidFileNameCharModeExtensions.AllOptions[0].Mode);
+
+        Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, InvalidFileNameCharModeExtensions.ParseOrDefault(null));
+        Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, InvalidFileNameCharModeExtensions.ParseOrDefault(""));
+        Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, InvalidFileNameCharModeExtensions.ParseOrDefault("UnknownValue"));
+        Assert.Equal(InvalidFileNameCharMode.ReplaceWithUnderscore, InvalidFileNameCharModeExtensions.ParseOrDefault("ReplaceWithUnderscore"));
+        Assert.Equal(InvalidFileNameCharMode.ReplaceWithUnderscore, InvalidFileNameCharModeExtensions.ParseOrDefault("replacewithunderscore"));
+        Assert.Equal(InvalidFileNameCharMode.ConvertToFullWidth, InvalidFileNameCharModeExtensions.ParseOrDefault("ConvertToFullWidth"));
+        Assert.Equal(InvalidFileNameCharMode.Remove, InvalidFileNameCharModeExtensions.ParseOrDefault("Remove"));
+        Assert.Equal(InvalidFileNameCharMode.None, InvalidFileNameCharModeExtensions.ParseOrDefault("None"));
+    }
 }

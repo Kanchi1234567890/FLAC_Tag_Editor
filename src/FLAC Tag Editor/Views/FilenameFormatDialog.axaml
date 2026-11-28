@@ -34,10 +34,19 @@
 
     <Window.Styles>
         <Style Selector="Button.dialog-primary">
-            <Setter Property="Background" Value="{DynamicResource SearchOptionCheckedBackgroundColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SearchOptionCheckedBorderColor}"/>
+            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.dialog-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonHoverBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+        </Style>
+        <Style Selector="Button.dialog-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonPressedBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
         </Style>
 
         <Style Selector="TextBox.editable-field">

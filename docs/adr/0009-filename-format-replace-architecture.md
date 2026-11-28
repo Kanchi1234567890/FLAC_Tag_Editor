@@ -18,7 +18,7 @@ Accepted
   - 標準タグは `TrackNo.`・`TrackCount`・`DiscNo.`・`DiscCount`（それぞれゼロ埋め桁数 `なし / 2桁 / 3桁 / 4桁` 対応）、`Title`、`Artist`、`Album`、`AlbumArtist`、`Year`、`Genre`、`Comment`、`Filename`（拡張子除く現在編集中のファイル名）を選択可能とし、`.flac` 拡張子は常に末尾へ自動付与する。
   - 独自タグは `custom_tags.toml` に登録済みの定義から選択する方式とし、UI 上のチップ・サマリー表記は `CustomTagDefinition.DisplayLabel` に連動させる。
 - **禁止文字の自動処理モード（`InvalidFileNameCharMode`）**:
-  - Windows ファイル名禁止文字（`/ \ : * ? " < > |` および制御文字）の扱いを `ReplaceWithUnderscore`（`_` 置換・既定）、`ConvertToFullWidth`（全角記号変換）、`Remove`（除去）、`None`（置換せず検証警告・スキップ対象とする）の 4 モードから選択可能とし、選択状態を永続化する。
+  - Windows ファイル名禁止文字（`/ \ : * ? " < > |` および制御文字）の扱いを `ConvertToFullWidth`（全角記号変換・ファイル名書式ダイアログ既定）、`ReplaceWithUnderscore`（`_` 置換）、`Remove`（除去）、`None`（置換せず検証警告・スキップ対象とする・検索・一括置換バー既定）の 4 モードから選択可能とし、書式ダイアログの選択状態を永続化する（Phase 7 Step 7-5 にて既定値見直しおよび検索・一括置換サービスへの共有を反映）。
 - **書式プリセット専用 TOML 永続化サービス（`IFilenameFormatPresetService` / `FilenameFormatPresetService`）**:
   - `settings.toml` の肥大化を防ぎ `custom_tags.toml` と同様の独立カタログ運用を可能にするため、実行フォルダ直下の `filename_formats.toml` にプリセット一覧・選択中プリセット ID・禁止文字処理モードを `TomlSettings` で永続化する。
   - ファイル未作成時および破損時は、実用的な標準 4 プリセットへ安全にフォールバックする。

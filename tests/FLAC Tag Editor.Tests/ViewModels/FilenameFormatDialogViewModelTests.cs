@@ -259,7 +259,7 @@ public sealed class FilenameFormatDialogViewModelTests
 
         Assert.NotNull(receivedContext);
         Assert.False(receivedContext!.PreferSelectedTracks);
-        Assert.Equal("01 - Edited Title _ Part 1.flac", mainVm.Tracks[0].FileName);
+        Assert.Equal("01 - Edited Title ／ Part 1.flac", mainVm.Tracks[0].FileName);
         Assert.Equal("02 - Original Title 2.flac", mainVm.Tracks[1].FileName);
         Assert.True(mainVm.Tracks[0].IsDirty);
         Assert.True(mainVm.Tracks[1].IsDirty);

@@ -42,6 +42,7 @@ public sealed record SearchReplaceQuery
     public bool UseRegex { get; init; }
     public bool IgnoreCase { get; init; } = true;
     public bool PreserveFileExtension { get; init; } = true;
+    public InvalidFileNameCharMode InvalidFileNameCharMode { get; init; } = InvalidFileNameCharMode.None;
 
     public bool HasSearchPattern => !string.IsNullOrEmpty(SearchPattern);
 
