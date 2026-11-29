@@ -125,17 +125,7 @@ public sealed partial class CustomTagFieldViewModel : ViewModelBase
             return _sourceEntries.Count;
         }
 
-        if (string.IsNullOrEmpty(Value))
-        {
-            return 0;
-        }
-
-        if (Value.Contains(MultiValueSeparator, StringComparison.Ordinal))
-        {
-            return MultiValueTagRules.SplitSeparatedParts(Value).Length;
-        }
-
-        return 1;
+        return MultiValueTagRules.CountCustomValues(Value);
     }
 
     private static string JoinValues(IReadOnlyList<CustomTagEntry> entries)

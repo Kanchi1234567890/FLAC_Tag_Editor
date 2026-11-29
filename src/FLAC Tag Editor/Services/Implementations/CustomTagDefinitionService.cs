@@ -6,9 +6,6 @@ using System.Threading.Tasks;
 using FLAC_Tag_Editor.Models;
 using FLAC_Tag_Editor.Services.Interfaces;
 using TomlSettings;
-using TomlSettings.Exceptions;
-using TomlSettings.Serialization;
-using TomlSettings.Storage;
 
 namespace FLAC_Tag_Editor.Services.Implementations;
 
@@ -33,22 +30,7 @@ public sealed class CustomTagDefinitionService : ICustomTagDefinitionService, ID
         ArgumentException.ThrowIfNullOrWhiteSpace(definitionsFilePath);
 
         DefinitionsFilePath = definitionsFilePath;
-
-        var serializerOptions = new TomlynSettingsSerializerOptions
-        {
-            AppendTrailingNewLine = true,
-            UseInlineArrayOfTables = true
-        };
-
-        var serializer = new TomlynSettingsSerializer<CustomTagDefinitionSettings>(serializerOptions);
-        var fileStoreOptions = new FileSettingsStoreOptions
-        {
-            CreateDirectoryIfNotExists = true,
-            OverwriteExistingFile = true
-        };
-
-        var fileStore = new FileSettingsStore<CustomTagDefinitionSettings>(serializer, fileStoreOptions);
-        _settingsStore = new FixedPathSettingsStore<CustomTagDefinitionSettings>(fileStore, DefinitionsFilePath);
+        _settingsStore = TomlSettingsStoreHelper.CreateFixedPathStore<CustomTagDefinitionSettings>(DefinitionsFilePath);
     }
 
     public string DefinitionsFilePath { get; }
@@ -71,7 +53,7 @@ public sealed class CustomTagDefinitionService : ICustomTagDefinitionService, ID
                     SkippedEntryCount: skippedCount);
             }
 
-            if (result.Exception is SettingsFileNotFoundException or SettingsNotFoundException or FileNotFoundException)
+            if (TomlSettingsStoreHelper.IsFileNotFound(result.Exception))
             {
                 return new CustomTagDefinitionLoadResult(
                     Definitions: [],
@@ -85,7 +67,7 @@ public sealed class CustomTagDefinitionService : ICustomTagDefinitionService, ID
                 IsLoadedFromFile: false,
                 HasLoadError: true,
                 SkippedEntryCount: 0,
-                ErrorMessage: BuildLoadErrorMessage(result.Exception));
+                ErrorMessage: TomlSettingsStoreHelper.BuildLoadErrorMessage(result.Exception));
         }
         finally
         {
@@ -120,20 +102,5 @@ public sealed class CustomTagDefinitionService : ICustomTagDefinitionService, ID
 
         _disposed = true;
         _ioGate.Dispose();
-    }
-
-    private static string BuildLoadErrorMessage(Exception? exception)
-    {
-        return exception switch
-        {
-            SettingsParseException parseEx when parseEx.Line.HasValue =>
-                $"TOML構文エラー ({parseEx.Line.Value}行目): {parseEx.ParseErrorDetails}",
-            SettingsParseException parseEx =>
-                $"TOML構文エラー: {parseEx.ParseErrorDetails}",
-            SettingsStorageException storageEx =>
-                storageEx.InnerException?.Message ?? storageEx.Message,
-            not null => exception.Message,
-            _ => "不明な読み込みエラーが発生しました。"
-        };
     }
 }

@@ -21,19 +21,13 @@ public sealed partial class TrackGridColumnSettingsViewModel : ViewModelBase, ID
 
     private readonly IAppSettingsService? _appSettingsService;
     private readonly Action<string>? _reportStatus;
+    private readonly AsyncSaveCoordinator<List<TrackGridColumnSettings>> _saveCoordinator;
     private readonly List<TrackGridColumnOptionViewModel> _standardColumns;
     private readonly List<TrackGridColumnOptionViewModel> _columns;
     private readonly Dictionary<TrackGridColumnId, TrackGridColumnOptionViewModel> _columnsById;
     private readonly Dictionary<string, TrackGridColumnSettings> _savedCustomColumnsByKey =
         new(StringComparer.OrdinalIgnoreCase);
-    private readonly object _saveLock = new();
 
-    private Task _saveWorkerTask = Task.CompletedTask;
-    private CancellationTokenSource? _delayCts;
-    private SynchronizationContext? _lastSyncContext;
-    private int _pendingDelayMs;
-    private bool _isWorkerRunning;
-    private bool _hasPendingSave;
     private bool _hasLoadError;
     private bool _isInitialized;
     private bool _disposed;
@@ -44,6 +38,16 @@ public sealed partial class TrackGridColumnSettingsViewModel : ViewModelBase, ID
     {
         _appSettingsService = appSettingsService;
         _reportStatus = reportStatus;
+        _saveCoordinator = new AsyncSaveCoordinator<List<TrackGridColumnSettings>>(
+            appSettingsService is null
+                ? null
+                : (columns, ct) => appSettingsService.UpdateAsync(settings =>
+                {
+                    settings.TrackGrid ??= TrackGridSettings.CreateDefault();
+                    settings.TrackGrid.Columns = columns;
+                }, ct),
+            SaveDebounceMilliseconds,
+            reportStatus);
 
         _standardColumns = TrackGridColumnKindExtensions.AllDefinitions
             .Select(def => new TrackGridColumnOptionViewModel(def, OnOptionVisibilityChangedByUser))
@@ -502,39 +506,7 @@ public sealed partial class TrackGridColumnSettingsViewModel : ViewModelBase, ID
     /// </summary>
     public void FlushPendingSaveSync()
     {
-        if (_appSettingsService is null)
-        {
-            return;
-        }
-
-        Task workerTask;
-        lock (_saveLock)
-        {
-            if (_hasPendingSave)
-            {
-                _pendingDelayMs = 0;
-                _delayCts?.Cancel();
-                if (!_isWorkerRunning)
-                {
-                    _isWorkerRunning = true;
-                    _saveWorkerTask = RunSaveWorkerAsync();
-                }
-            }
-
-            workerTask = _saveWorkerTask;
-        }
-
-        try
-        {
-            if (!workerTask.IsCompleted)
-            {
-                workerTask.Wait(TimeSpan.FromSeconds(5));
-            }
-        }
-        catch
-        {
-            // 終了時の設定保存失敗でアプリ終了を妨げない
-        }
+        _saveCoordinator.FlushSync();
     }
 
     public void Dispose()
@@ -544,7 +516,7 @@ public sealed partial class TrackGridColumnSettingsViewModel : ViewModelBase, ID
             return;
         }
 
-        FlushPendingSaveSync();
+        _saveCoordinator.Dispose();
         _disposed = true;
     }
 
@@ -720,112 +692,9 @@ public sealed partial class TrackGridColumnSettingsViewModel : ViewModelBase, ID
 
     private void ScheduleSave(bool immediate)
     {
-        if (_disposed || _appSettingsService is null)
+        if (!_disposed)
         {
-            return;
-        }
-
-        lock (_saveLock)
-        {
-            _hasPendingSave = true;
-            _pendingDelayMs = immediate ? 0 : SaveDebounceMilliseconds;
-            _lastSyncContext = SynchronizationContext.Current;
-            _delayCts?.Cancel();
-
-            if (!_isWorkerRunning)
-            {
-                _isWorkerRunning = true;
-                _saveWorkerTask = RunSaveWorkerAsync();
-            }
-        }
-    }
-
-    private async Task RunSaveWorkerAsync()
-    {
-        while (true)
-        {
-            int delayMs;
-            CancellationTokenSource? delayCts = null;
-            SynchronizationContext? syncContext;
-
-            lock (_saveLock)
-            {
-                if (!_hasPendingSave)
-                {
-                    _isWorkerRunning = false;
-                    _delayCts?.Dispose();
-                    _delayCts = null;
-                    return;
-                }
-
-                delayMs = _pendingDelayMs;
-                syncContext = _lastSyncContext;
-
-                if (delayMs > 0)
-                {
-                    _delayCts?.Dispose();
-                    delayCts = new CancellationTokenSource();
-                    _delayCts = delayCts;
-                }
-                else
-                {
-                    _hasPendingSave = false;
-                }
-            }
-
-            if (delayCts is not null)
-            {
-                try
-                {
-                    await Task.Delay(delayMs, delayCts.Token).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    continue;
-                }
-
-                lock (_saveLock)
-                {
-                    if (!_hasPendingSave)
-                    {
-                        continue;
-                    }
-
-                    _hasPendingSave = false;
-                }
-            }
-
-            if (_appSettingsService is null)
-            {
-                continue;
-            }
-
-            try
-            {
-                var trackGridSnapshot = BuildTrackGridSettingsSnapshot();
-                await _appSettingsService
-                    .UpdateAsync(settings =>
-                    {
-                        settings.TrackGrid ??= TrackGridSettings.CreateDefault();
-                        settings.TrackGrid.Columns = trackGridSnapshot.Columns;
-                    }, CancellationToken.None)
-                    .ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                if (!_disposed)
-                {
-                    var errorMessage = $"設定ファイルの保存に失敗しました: {ex.Message}";
-                    if (syncContext is not null)
-                    {
-                        syncContext.Post(_ => _reportStatus?.Invoke(errorMessage), null);
-                    }
-                    else
-                    {
-                        _reportStatus?.Invoke(errorMessage);
-                    }
-                }
-            }
+            _saveCoordinator.Schedule(BuildTrackGridSettingsSnapshot().Columns, immediate);
         }
     }
 }

@@ -14,11 +14,12 @@ namespace FLAC_Tag_Editor.ViewModels;
 /// </summary>
 public sealed class CustomTagCatalogViewModel : ViewModelBase, IDisposable
 {
+    private const string SaveErrorMessagePrefix = "独自タグ定義ファイルの保存に失敗しました";
+
     private readonly ICustomTagDefinitionService? _definitionService;
     private readonly Action<string>? _reportStatus;
-    private readonly object _saveLock = new();
+    private readonly AsyncSaveCoordinator<IReadOnlyList<CustomTagDefinition>> _saveCoordinator;
 
-    private Task _saveTask = Task.CompletedTask;
     private bool _disposed;
 
     public CustomTagCatalogViewModel(
@@ -28,6 +29,11 @@ public sealed class CustomTagCatalogViewModel : ViewModelBase, IDisposable
     {
         _definitionService = definitionService;
         _reportStatus = reportStatus;
+        _saveCoordinator = new AsyncSaveCoordinator<IReadOnlyList<CustomTagDefinition>>(
+            definitionService is null ? null : definitionService.SaveAsync,
+            debounceMilliseconds: 0,
+            reportStatus,
+            SaveErrorMessagePrefix);
 
         if (initialDefinitions is not null)
         {
@@ -213,23 +219,7 @@ public sealed class CustomTagCatalogViewModel : ViewModelBase, IDisposable
     /// </summary>
     public void FlushPendingSaveSync()
     {
-        Task pending;
-        lock (_saveLock)
-        {
-            pending = _saveTask;
-        }
-
-        try
-        {
-            if (!pending.IsCompleted)
-            {
-                pending.Wait(TimeSpan.FromSeconds(5));
-            }
-        }
-        catch
-        {
-            // 終了時の保存失敗でアプリ終了を妨げない
-        }
+        _saveCoordinator.FlushSync();
     }
 
     public void Dispose()
@@ -239,7 +229,7 @@ public sealed class CustomTagCatalogViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        FlushPendingSaveSync();
+        _saveCoordinator.Dispose();
         _disposed = true;
     }
 
@@ -287,56 +277,9 @@ public sealed class CustomTagCatalogViewModel : ViewModelBase, IDisposable
 
     private void EnqueueSave(IReadOnlyList<CustomTagDefinition> snapshot)
     {
-        if (_disposed || _definitionService is null)
+        if (!_disposed)
         {
-            return;
-        }
-
-        var syncContext = SynchronizationContext.Current;
-        lock (_saveLock)
-        {
-            var previous = _saveTask;
-            _saveTask = SaveChainAsync(previous, snapshot, syncContext);
-        }
-    }
-
-    private async Task SaveChainAsync(
-        Task previousTask,
-        IReadOnlyList<CustomTagDefinition> snapshot,
-        SynchronizationContext? syncContext)
-    {
-        try
-        {
-            await previousTask.ConfigureAwait(false);
-        }
-        catch
-        {
-            // 直前の保存エラーは握りつぶし、最新のスナップショット保存を試みる
-        }
-
-        if (_definitionService is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _definitionService.SaveAsync(snapshot, CancellationToken.None).ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            if (!_disposed)
-            {
-                var message = $"独自タグ定義ファイルの保存に失敗しました: {ex.Message}";
-                if (syncContext is not null)
-                {
-                    syncContext.Post(_ => _reportStatus?.Invoke(message), null);
-                }
-                else
-                {
-                    _reportStatus?.Invoke(message);
-                }
-            }
+            _saveCoordinator.Schedule(snapshot, immediate: true);
         }
     }
 }

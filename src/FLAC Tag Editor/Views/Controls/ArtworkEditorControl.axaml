@@ -90,7 +90,7 @@
                 DragDrop.AllowDrop="True"
                 views:ArtworkDropBehavior.DropCommand="{Binding #Root.((vm:MainWindowViewModel)DataContext).DropArtworkCommand}">
             <Grid>
-                <Image Source="{Binding ArtworkBitmap}"
+                <Image Source="{Binding SelectedArtwork.PreviewBitmap}"
                        Stretch="Uniform"
                        IsVisible="{Binding HasArtwork}"/>
                 <TextBlock Text="{DynamicResource NoArtworkPlaceholderText}"

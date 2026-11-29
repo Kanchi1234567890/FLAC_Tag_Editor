@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -17,22 +16,6 @@ namespace FLAC_Tag_Editor.ViewModels;
 public sealed partial class SearchReplaceViewModel : ViewModelBase
 {
     private const string RegexTimeoutErrorMessage = "正規表現の検索がタイムアウトしました。パターンを見直してください。";
-    private const string CustomTagAllDisplayName = "独自タグ (すべて)";
-    private const string CustomTagOptionPrefix = "独自タグ: ";
-    private const string CustomTagExcludedFromBulkSearchSuffix = "（一括検索外）";
-
-    private static readonly SearchReplaceTargetOption[] FixedTargetOptions =
-    [
-        new(SearchReplaceTarget.All, "すべて"),
-        new(SearchReplaceTarget.FileName, "ファイル名"),
-        new(SearchReplaceTarget.Title, "タイトル"),
-        new(SearchReplaceTarget.Artist, "アーティスト"),
-        new(SearchReplaceTarget.Album, "アルバム"),
-        new(SearchReplaceTarget.AlbumArtist, "アルバムアーティスト"),
-        new(SearchReplaceTarget.Genre, "ジャンル"),
-        new(SearchReplaceTarget.Comment, "コメント"),
-        new(SearchReplaceTarget.CustomTags, CustomTagAllDisplayName)
-    ];
 
     private readonly ITextSearchReplaceService _searchReplaceService;
     private readonly Func<IReadOnlyList<TrackItemViewModel>> _getAllTracks;
@@ -140,7 +123,7 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
         _onReplaceApplied = onReplaceApplied ?? throw new ArgumentNullException(nameof(onReplaceApplied));
         _getCustomTagDefinitions = getCustomTagDefinitions ?? (static () => []);
 
-        TargetOptions.ReplaceAll(FixedTargetOptions);
+        TargetOptions.ReplaceAll(SearchReplaceTargetCatalog.FixedOptions);
         _selectedTargetOption = TargetOptions[0];
         RefreshTargetOptions(refreshResultsIfSelectionChanged: false);
     }
@@ -195,7 +178,7 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
     /// </summary>
     public SearchReplaceQuery BuildQuery()
     {
-        var selected = SelectedTargetOption ?? FixedTargetOptions[0];
+        var selected = SelectedTargetOption ?? SearchReplaceTargetCatalog.FixedOptions[0];
         return new SearchReplaceQuery
         {
             SearchPattern = SearchPattern,
@@ -595,7 +578,7 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
 
         if (value is null)
         {
-            SelectedTargetOption = TargetOptions.Count > 0 ? TargetOptions[0] : FixedTargetOptions[0];
+            SelectedTargetOption = TargetOptions.Count > 0 ? TargetOptions[0] : SearchReplaceTargetCatalog.FixedOptions[0];
             return;
         }
 
@@ -903,8 +886,8 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
 
     private List<SearchReplaceTargetOption> BuildTargetOptions()
     {
-        var options = new List<SearchReplaceTargetOption>(FixedTargetOptions.Length + 8);
-        options.AddRange(FixedTargetOptions);
+        var options = new List<SearchReplaceTargetOption>(SearchReplaceTargetCatalog.FixedOptions.Count + 8);
+        options.AddRange(SearchReplaceTargetCatalog.FixedOptions);
 
         var definedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var definition in _getCustomTagDefinitions())
@@ -945,7 +928,7 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
         {
             options.Add(new SearchReplaceTargetOption(
                 SearchReplaceTarget.SpecificCustomTag,
-                $"{CustomTagOptionPrefix}{key}",
+                $"{SearchReplaceTargetCatalog.CustomTagOptionPrefix}{key}",
                 key));
         }
 
@@ -957,11 +940,11 @@ public sealed partial class SearchReplaceViewModel : ViewModelBase
         string trimmedKey)
     {
         var baseName = definition.HasCustomLabel
-            ? $"{CustomTagOptionPrefix}{definition.Label} ({trimmedKey})"
-            : $"{CustomTagOptionPrefix}{trimmedKey}";
+            ? $"{SearchReplaceTargetCatalog.CustomTagOptionPrefix}{definition.Label} ({trimmedKey})"
+            : $"{SearchReplaceTargetCatalog.CustomTagOptionPrefix}{trimmedKey}";
         return definition.IsSearchable
             ? baseName
-            : $"{baseName}{CustomTagExcludedFromBulkSearchSuffix}";
+            : $"{baseName}{SearchReplaceTargetCatalog.CustomTagExcludedFromBulkSearchSuffix}";
     }
 
     private static bool HasSameTargetOptions(

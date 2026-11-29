@@ -18,10 +18,9 @@ public sealed partial class DetailPaneLayoutViewModel : ViewModelBase, IDisposab
 
     private readonly IAppSettingsService? _appSettingsService;
     private readonly Action<string>? _reportStatus;
+    private readonly AsyncSaveCoordinator<DetailPaneSettings> _saveCoordinator;
     private readonly Dictionary<DetailPaneFieldKind, DetailPaneFieldOptionViewModel> _fieldsByKind;
-    private readonly object _saveLock = new();
 
-    private Task _saveTask = Task.CompletedTask;
     private bool _disposed;
 
     public DetailPaneLayoutViewModel(
@@ -30,6 +29,12 @@ public sealed partial class DetailPaneLayoutViewModel : ViewModelBase, IDisposab
     {
         _appSettingsService = appSettingsService;
         _reportStatus = reportStatus;
+        _saveCoordinator = new AsyncSaveCoordinator<DetailPaneSettings>(
+            appSettingsService is null
+                ? null
+                : (snapshot, ct) => appSettingsService.UpdateAsync(settings => settings.DetailPane = snapshot, ct),
+            debounceMilliseconds: 0,
+            reportStatus);
 
         var fields = DetailPaneFieldKindExtensions.AllDefinitions
             .Select(def => new DetailPaneFieldOptionViewModel(def, OnFieldVisibilityChangedByUser))
@@ -216,23 +221,7 @@ public sealed partial class DetailPaneLayoutViewModel : ViewModelBase, IDisposab
 
     public void FlushPendingSaveSync()
     {
-        Task pending;
-        lock (_saveLock)
-        {
-            pending = _saveTask;
-        }
-
-        try
-        {
-            if (!pending.IsCompleted)
-            {
-                pending.Wait(TimeSpan.FromSeconds(5));
-            }
-        }
-        catch
-        {
-            // 終了時の設定保存失敗でアプリ終了を妨げない
-        }
+        _saveCoordinator.FlushSync();
     }
 
     public void Dispose()
@@ -242,7 +231,7 @@ public sealed partial class DetailPaneLayoutViewModel : ViewModelBase, IDisposab
             return;
         }
 
-        FlushPendingSaveSync();
+        _saveCoordinator.Dispose();
         _disposed = true;
     }
 
@@ -268,58 +257,9 @@ public sealed partial class DetailPaneLayoutViewModel : ViewModelBase, IDisposab
 
     private void EnqueueSave(DetailPaneSettings snapshot)
     {
-        if (_disposed || _appSettingsService is null)
+        if (!_disposed)
         {
-            return;
-        }
-
-        var syncContext = SynchronizationContext.Current;
-        lock (_saveLock)
-        {
-            var previous = _saveTask;
-            _saveTask = SaveChainAsync(previous, snapshot, syncContext);
-        }
-    }
-
-    private async Task SaveChainAsync(
-        Task previousTask,
-        DetailPaneSettings snapshot,
-        SynchronizationContext? syncContext)
-    {
-        try
-        {
-            await previousTask.ConfigureAwait(false);
-        }
-        catch
-        {
-            // 直前の保存エラーは握りつぶし、最新のスナップショット保存を試みる
-        }
-
-        if (_appSettingsService is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _appSettingsService
-                .UpdateAsync(settings => settings.DetailPane = snapshot, CancellationToken.None)
-                .ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            if (!_disposed)
-            {
-                var errorMessage = $"設定ファイルの保存に失敗しました: {ex.Message}";
-                if (syncContext is not null)
-                {
-                    syncContext.Post(_ => _reportStatus?.Invoke(errorMessage), null);
-                }
-                else
-                {
-                    _reportStatus?.Invoke(errorMessage);
-                }
-            }
+            _saveCoordinator.Schedule(snapshot, immediate: true);
         }
     }
 }

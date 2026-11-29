@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
+using FLAC_Tag_Editor.Models;
 
 namespace FLAC_Tag_Editor.ViewModels;
 
@@ -54,178 +55,67 @@ public sealed partial class BulkTagEditorViewModel : ViewModelBase, IDisposable
         _runBatchUpdate = runBatchUpdate;
         _onApplied = onApplied;
 
-        Artist = new BulkTagFieldViewModel(
+        Artist = CreateTextField(
             id: "Artist",
             valueMode: BulkTagValueMode.StandardMultiValueText,
-            readValue: static t => t.Artist,
-            applyValue: static (t, v) =>
-            {
-                if (string.Equals(t.Artist, v, StringComparison.Ordinal))
-                {
-                    return false;
-                }
-
-                t.Artist = v;
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.Artist,
+            setter: static (t, v) => t.Artist = v,
             isVisible: _detailPane is not null ? () => _detailPane.Artist.IsVisible : null);
 
-        Album = new BulkTagFieldViewModel(
+        Album = CreateTextField(
             id: "Album",
             valueMode: BulkTagValueMode.SingleLineText,
-            readValue: static t => t.Album,
-            applyValue: static (t, v) =>
-            {
-                if (string.Equals(t.Album, v, StringComparison.Ordinal))
-                {
-                    return false;
-                }
-
-                t.Album = v;
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.Album,
+            setter: static (t, v) => t.Album = v,
             isVisible: _detailPane is not null ? () => _detailPane.Album.IsVisible : null);
 
-        AlbumArtist = new BulkTagFieldViewModel(
+        AlbumArtist = CreateTextField(
             id: "AlbumArtist",
             valueMode: BulkTagValueMode.StandardMultiValueText,
-            readValue: static t => t.AlbumArtist,
-            applyValue: static (t, v) =>
-            {
-                if (string.Equals(t.AlbumArtist, v, StringComparison.Ordinal))
-                {
-                    return false;
-                }
-
-                t.AlbumArtist = v;
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.AlbumArtist,
+            setter: static (t, v) => t.AlbumArtist = v,
             isVisible: _detailPane is not null ? () => _detailPane.AlbumArtist.IsVisible : null);
 
-        TrackCount = new BulkTagFieldViewModel(
+        TrackCount = CreateUnsignedNumericField(
             id: "TrackCount",
-            valueMode: BulkTagValueMode.UnsignedNumeric,
-            readValue: static t => BulkTagFieldViewModel.FormatUIntOrEmpty(t.TrackCount),
-            applyValue: static (t, v) =>
-            {
-                var target = BulkTagFieldViewModel.ParseUIntOrZero(v);
-                if (t.TrackCount == target)
-                {
-                    return false;
-                }
-
-                t.TrackCountText = BulkTagFieldViewModel.FormatUIntOrEmpty(target);
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.TrackCount,
+            textSetter: static (t, v) => t.TrackCountText = v,
             isVisible: _detailPane is not null ? () => _detailPane.Track.IsVisible : null,
-            defaultPlaceholder: CounterTotalPlaceholder,
-            isCompact: true);
+            placeholder: CounterTotalPlaceholder);
 
-        DiscNumber = new BulkTagFieldViewModel(
+        DiscNumber = CreateUnsignedNumericField(
             id: "DiscNumber",
-            valueMode: BulkTagValueMode.UnsignedNumeric,
-            readValue: static t => BulkTagFieldViewModel.FormatUIntOrEmpty(t.DiscNumber),
-            applyValue: static (t, v) =>
-            {
-                var target = BulkTagFieldViewModel.ParseUIntOrZero(v);
-                if (t.DiscNumber == target)
-                {
-                    return false;
-                }
-
-                t.DiscNumberText = BulkTagFieldViewModel.FormatUIntOrEmpty(target);
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.DiscNumber,
+            textSetter: static (t, v) => t.DiscNumberText = v,
             isVisible: _detailPane is not null ? () => _detailPane.Disc.IsVisible : null,
-            defaultPlaceholder: CounterNumberPlaceholder,
-            isCompact: true);
+            placeholder: CounterNumberPlaceholder);
 
-        DiscCount = new BulkTagFieldViewModel(
+        DiscCount = CreateUnsignedNumericField(
             id: "DiscCount",
-            valueMode: BulkTagValueMode.UnsignedNumeric,
-            readValue: static t => BulkTagFieldViewModel.FormatUIntOrEmpty(t.DiscCount),
-            applyValue: static (t, v) =>
-            {
-                var target = BulkTagFieldViewModel.ParseUIntOrZero(v);
-                if (t.DiscCount == target)
-                {
-                    return false;
-                }
-
-                t.DiscCountText = BulkTagFieldViewModel.FormatUIntOrEmpty(target);
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.DiscCount,
+            textSetter: static (t, v) => t.DiscCountText = v,
             isVisible: _detailPane is not null ? () => _detailPane.Disc.IsVisible : null,
-            defaultPlaceholder: CounterTotalPlaceholder,
-            isCompact: true);
+            placeholder: CounterTotalPlaceholder);
 
-        Year = new BulkTagFieldViewModel(
+        Year = CreateUnsignedNumericField(
             id: "Year",
-            valueMode: BulkTagValueMode.UnsignedNumeric,
-            readValue: static t => BulkTagFieldViewModel.FormatUIntOrEmpty(t.Year),
-            applyValue: static (t, v) =>
-            {
-                var target = BulkTagFieldViewModel.ParseUIntOrZero(v);
-                if (t.Year == target)
-                {
-                    return false;
-                }
-
-                t.YearText = BulkTagFieldViewModel.FormatUIntOrEmpty(target);
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.Year,
+            textSetter: static (t, v) => t.YearText = v,
             isVisible: _detailPane is not null ? () => _detailPane.Year.IsVisible : null,
-            defaultPlaceholder: YearPlaceholder,
-            isCompact: true);
+            placeholder: YearPlaceholder);
 
-        Genre = new BulkTagFieldViewModel(
+        Genre = CreateTextField(
             id: "Genre",
             valueMode: BulkTagValueMode.StandardMultiValueText,
-            readValue: static t => t.Genre,
-            applyValue: static (t, v) =>
-            {
-                if (string.Equals(t.Genre, v, StringComparison.Ordinal))
-                {
-                    return false;
-                }
-
-                t.Genre = v;
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.Genre,
+            setter: static (t, v) => t.Genre = v,
             isVisible: _detailPane is not null ? () => _detailPane.Genre.IsVisible : null);
 
-        Comment = new BulkTagFieldViewModel(
+        Comment = CreateTextField(
             id: "Comment",
             valueMode: BulkTagValueMode.MultiLineText,
-            readValue: static t => t.Comment,
-            applyValue: static (t, v) =>
-            {
-                if (string.Equals(t.Comment, v, StringComparison.Ordinal))
-                {
-                    return false;
-                }
-
-                t.Comment = v;
-                return true;
-            },
-            onStateChanged: OnFieldStateChanged,
-            applyAllCommand: ApplyCommand,
+            getter: static t => t.Comment,
+            setter: static (t, v) => t.Comment = v,
             isVisible: _detailPane is not null ? () => _detailPane.Comment.IsVisible : null);
 
         _standardFields =
@@ -575,6 +465,61 @@ public sealed partial class BulkTagEditorViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private BulkTagFieldViewModel CreateTextField(
+        string id,
+        BulkTagValueMode valueMode,
+        Func<TrackItemViewModel, string> getter,
+        Action<TrackItemViewModel, string> setter,
+        Func<bool>? isVisible)
+    {
+        return new BulkTagFieldViewModel(
+            id: id,
+            valueMode: valueMode,
+            readValue: getter,
+            applyValue: (t, v) =>
+            {
+                if (string.Equals(getter(t), v, StringComparison.Ordinal))
+                {
+                    return false;
+                }
+
+                setter(t, v);
+                return true;
+            },
+            onStateChanged: OnFieldStateChanged,
+            applyAllCommand: ApplyCommand,
+            isVisible: isVisible);
+    }
+
+    private BulkTagFieldViewModel CreateUnsignedNumericField(
+        string id,
+        Func<TrackItemViewModel, uint> getter,
+        Action<TrackItemViewModel, string> textSetter,
+        Func<bool>? isVisible,
+        string placeholder)
+    {
+        return new BulkTagFieldViewModel(
+            id: id,
+            valueMode: BulkTagValueMode.UnsignedNumeric,
+            readValue: t => TrackValueFormatRules.FormatUIntOrEmpty(getter(t)),
+            applyValue: (t, v) =>
+            {
+                var target = TrackValueFormatRules.ParseUIntOrZero(v);
+                if (getter(t) == target)
+                {
+                    return false;
+                }
+
+                textSetter(t, TrackValueFormatRules.FormatUIntOrEmpty(target));
+                return true;
+            },
+            onStateChanged: OnFieldStateChanged,
+            applyAllCommand: ApplyCommand,
+            isVisible: isVisible,
+            defaultPlaceholder: placeholder,
+            isCompact: true);
+    }
+
     private BulkTagFieldViewModel CreateCustomTagField(CustomTagDefinitionViewModel definition)
     {
         return new BulkTagFieldViewModel(
@@ -659,13 +604,12 @@ public sealed partial class BulkTagEditorViewModel : ViewModelBase, IDisposable
 
     private void ResetHiddenFieldDrafts()
     {
-        var anyReset = false;
         _suppressFieldNotifications = true;
         try
         {
             foreach (var field in EnumerateAllFields())
             {
-                anyReset |= field.ResetIfHidden();
+                _ = field.ResetIfHidden();
             }
         }
         finally
@@ -673,15 +617,7 @@ public sealed partial class BulkTagEditorViewModel : ViewModelBase, IDisposable
             _suppressFieldNotifications = false;
         }
 
-        if (anyReset)
-        {
-            RecalculateSummaryState();
-        }
-        else
-        {
-            // 表示切り替えのみで PendingChangeCount が変わる可能性に備えて再計算
-            RecalculateSummaryState();
-        }
+        RecalculateSummaryState();
     }
 
     private void RecalculateSummaryState()

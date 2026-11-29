@@ -5,9 +5,6 @@ using System.Threading.Tasks;
 using FLAC_Tag_Editor.Models;
 using FLAC_Tag_Editor.Services.Interfaces;
 using TomlSettings;
-using TomlSettings.Exceptions;
-using TomlSettings.Serialization;
-using TomlSettings.Storage;
 
 namespace FLAC_Tag_Editor.Services.Implementations;
 
@@ -33,22 +30,7 @@ public sealed class AppSettingsService : IAppSettingsService, IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(settingsFilePath);
 
         SettingsFilePath = settingsFilePath;
-
-        var serializerOptions = new TomlynSettingsSerializerOptions
-        {
-            AppendTrailingNewLine = true,
-            UseInlineArrayOfTables = true
-        };
-
-        var serializer = new TomlynSettingsSerializer<AppSettings>(serializerOptions);
-        var fileStoreOptions = new FileSettingsStoreOptions
-        {
-            CreateDirectoryIfNotExists = true,
-            OverwriteExistingFile = true
-        };
-
-        var fileStore = new FileSettingsStore<AppSettings>(serializer, fileStoreOptions);
-        _settingsStore = new FixedPathSettingsStore<AppSettings>(fileStore, SettingsFilePath);
+        _settingsStore = TomlSettingsStoreHelper.CreateFixedPathStore<AppSettings>(SettingsFilePath);
     }
 
     public string SettingsFilePath { get; }
@@ -73,7 +55,7 @@ public sealed class AppSettingsService : IAppSettingsService, IDisposable
             var defaultSettings = AppSettings.CreateDefault();
             _currentSettings = defaultSettings;
 
-            if (result.Exception is SettingsFileNotFoundException or SettingsNotFoundException or FileNotFoundException)
+            if (TomlSettingsStoreHelper.IsFileNotFound(result.Exception))
             {
                 return new AppSettingsLoadResult(
                     Settings: defaultSettings,
@@ -85,7 +67,7 @@ public sealed class AppSettingsService : IAppSettingsService, IDisposable
                 Settings: defaultSettings,
                 IsLoadedFromFile: false,
                 HasLoadError: true,
-                ErrorMessage: BuildLoadErrorMessage(result.Exception));
+                ErrorMessage: TomlSettingsStoreHelper.BuildLoadErrorMessage(result.Exception));
         }
         finally
         {
@@ -144,20 +126,5 @@ public sealed class AppSettingsService : IAppSettingsService, IDisposable
 
         _disposed = true;
         _ioGate.Dispose();
-    }
-
-    private static string BuildLoadErrorMessage(Exception? exception)
-    {
-        return exception switch
-        {
-            SettingsParseException parseEx when parseEx.Line.HasValue =>
-                $"TOML構文エラー ({parseEx.Line.Value}行目): {parseEx.ParseErrorDetails}",
-            SettingsParseException parseEx =>
-                $"TOML構文エラー: {parseEx.ParseErrorDetails}",
-            SettingsStorageException storageEx =>
-                storageEx.InnerException?.Message ?? storageEx.Message,
-            not null => exception.Message,
-            _ => "不明な読み込みエラーが発生しました。"
-        };
     }
 }

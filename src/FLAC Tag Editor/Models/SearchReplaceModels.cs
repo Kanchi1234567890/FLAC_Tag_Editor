@@ -31,6 +31,51 @@ public sealed record SearchReplaceTargetOption(
     string? CustomTagKey = null);
 
 /// <summary>
+/// 検索・置換対象フィールドの表示名および選択肢カタログ。
+/// </summary>
+public static class SearchReplaceTargetCatalog
+{
+    public const string AllDisplayName = "すべて";
+    public const string FileNameDisplayName = "ファイル名";
+    public const string TitleDisplayName = "タイトル";
+    public const string ArtistDisplayName = "アーティスト";
+    public const string AlbumDisplayName = "アルバム";
+    public const string AlbumArtistDisplayName = "アルバムアーティスト";
+    public const string GenreDisplayName = "ジャンル";
+    public const string CommentDisplayName = "コメント";
+    public const string CustomTagFieldPrefix = "独自タグ";
+    public const string CustomTagAllDisplayName = "独自タグ (すべて)";
+    public const string CustomTagOptionPrefix = "独自タグ: ";
+    public const string CustomTagExcludedFromBulkSearchSuffix = "（一括検索外）";
+
+    public static IReadOnlyList<SearchReplaceTargetOption> FixedOptions { get; } =
+    [
+        new(SearchReplaceTarget.All, AllDisplayName),
+        new(SearchReplaceTarget.FileName, FileNameDisplayName),
+        new(SearchReplaceTarget.Title, TitleDisplayName),
+        new(SearchReplaceTarget.Artist, ArtistDisplayName),
+        new(SearchReplaceTarget.Album, AlbumDisplayName),
+        new(SearchReplaceTarget.AlbumArtist, AlbumArtistDisplayName),
+        new(SearchReplaceTarget.Genre, GenreDisplayName),
+        new(SearchReplaceTarget.Comment, CommentDisplayName),
+        new(SearchReplaceTarget.CustomTags, CustomTagAllDisplayName)
+    ];
+
+    public static string FormatCustomTagFieldDisplayName(string? key, string? label = null)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return CustomTagFieldPrefix;
+        }
+
+        var trimmedKey = key.Trim();
+        return !string.IsNullOrWhiteSpace(label) && !string.Equals(label, trimmedKey, StringComparison.Ordinal)
+            ? $"{CustomTagFieldPrefix}: {label} ({trimmedKey})"
+            : $"{CustomTagFieldPrefix}: {trimmedKey}";
+    }
+}
+
+/// <summary>
 /// 検索・置換の条件パラメータ。
 /// </summary>
 public sealed record SearchReplaceQuery
@@ -49,6 +94,35 @@ public sealed record SearchReplaceQuery
     public bool HasSpecificCustomTagKey =>
         Target == SearchReplaceTarget.SpecificCustomTag
         && !string.IsNullOrWhiteSpace(CustomTagKey);
+
+    public bool IncludesTarget(SearchReplaceTarget fieldTarget) =>
+        Target == SearchReplaceTarget.All || Target == fieldTarget;
+
+    public bool IncludesCustomTags =>
+        Target is SearchReplaceTarget.All or SearchReplaceTarget.CustomTags
+        || HasSpecificCustomTagKey;
+
+    public bool ShouldProcessDefinedCustomTag(string? key, bool isSearchable)
+    {
+        return Target == SearchReplaceTarget.SpecificCustomTag
+            ? MatchesCustomTagKey(key)
+            : isSearchable;
+    }
+
+    public bool MatchesCustomTagKey(string? key)
+    {
+        if (Target != SearchReplaceTarget.SpecificCustomTag)
+        {
+            return true;
+        }
+
+        if (!HasSpecificCustomTagKey || string.IsNullOrWhiteSpace(key))
+        {
+            return false;
+        }
+
+        return string.Equals(key.Trim(), CustomTagKey!.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
 }
 
 /// <summary>

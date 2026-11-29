@@ -37,33 +37,20 @@ public sealed class DialogService : IDialogService
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var owner = GetMainWindow();
-        if (owner is null)
+        if (GetMainWindow() is not { } owner)
         {
             return UnsavedChangesAction.Cancel;
         }
 
         var viewModel = new UnsavedChangesDialogViewModel(context);
-        var dialog = new UnsavedChangesDialog
-        {
-            DataContext = viewModel
-        };
+        var result = await ShowModalAsync<UnsavedChangesAction, UnsavedChangesAction?>(
+            owner,
+            new UnsavedChangesDialog(),
+            viewModel,
+            handler => viewModel.CloseRequested += handler,
+            handler => viewModel.CloseRequested -= handler);
 
-        void OnCloseRequested(UnsavedChangesAction action)
-        {
-            dialog.Close(action);
-        }
-
-        viewModel.CloseRequested += OnCloseRequested;
-        try
-        {
-            var result = await dialog.ShowDialog<UnsavedChangesAction?>(owner);
-            return result ?? UnsavedChangesAction.Cancel;
-        }
-        finally
-        {
-            viewModel.CloseRequested -= OnCloseRequested;
-        }
+        return result ?? UnsavedChangesAction.Cancel;
     }
 
     public async Task<CustomTagManagerResult?> ShowCustomTagManagerAsync(
@@ -72,40 +59,25 @@ public sealed class DialogService : IDialogService
     {
         ArgumentNullException.ThrowIfNull(currentDefinitions);
 
-        var owner = GetMainWindow();
-        if (owner is null)
+        if (GetMainWindow() is not { } owner)
         {
             return null;
         }
 
         var viewModel = new CustomTagManagerDialogViewModel(currentDefinitions, savedCustomColumnKeys);
-        var dialog = new CustomTagManagerDialog
-        {
-            DataContext = viewModel
-        };
-
-        void OnCloseRequested(CustomTagManagerResult? result)
-        {
-            dialog.Close(result);
-        }
-
-        viewModel.CloseRequested += OnCloseRequested;
-        try
-        {
-            return await dialog.ShowDialog<CustomTagManagerResult?>(owner);
-        }
-        finally
-        {
-            viewModel.CloseRequested -= OnCloseRequested;
-        }
+        return await ShowModalAsync<CustomTagManagerResult?, CustomTagManagerResult>(
+            owner,
+            new CustomTagManagerDialog(),
+            viewModel,
+            handler => viewModel.CloseRequested += handler,
+            handler => viewModel.CloseRequested -= handler);
     }
 
     public async Task<ReplayGainDialogResult?> ShowReplayGainAsync(ReplayGainDialogContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var owner = GetMainWindow();
-        if (owner is null)
+        if (GetMainWindow() is not { } owner)
         {
             return null;
         }
@@ -115,33 +87,20 @@ public sealed class DialogService : IDialogService
             _replayGainService,
             _fileDialogService,
             _appSettingsService);
-        var dialog = new ReplayGainDialog
-        {
-            DataContext = viewModel
-        };
 
-        void OnCloseRequested(ReplayGainDialogResult? result)
-        {
-            dialog.Close(result);
-        }
-
-        viewModel.CloseRequested += OnCloseRequested;
-        try
-        {
-            return await dialog.ShowDialog<ReplayGainDialogResult?>(owner);
-        }
-        finally
-        {
-            viewModel.CloseRequested -= OnCloseRequested;
-        }
+        return await ShowModalAsync<ReplayGainDialogResult?, ReplayGainDialogResult>(
+            owner,
+            new ReplayGainDialog(),
+            viewModel,
+            handler => viewModel.CloseRequested += handler,
+            handler => viewModel.CloseRequested -= handler);
     }
 
     public async Task<FilenameFormatDialogResult?> ShowFilenameFormatReplaceAsync(FilenameFormatDialogContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var owner = GetMainWindow();
-        if (owner is null)
+        if (GetMainWindow() is not { } owner)
         {
             return null;
         }
@@ -149,24 +108,36 @@ public sealed class DialogService : IDialogService
         var viewModel = new FilenameFormatDialogViewModel(context, _filenameFormatPresetService);
         await viewModel.LoadPresetsAsync();
 
-        var dialog = new FilenameFormatDialog
-        {
-            DataContext = viewModel
-        };
+        return await ShowModalAsync<FilenameFormatDialogResult?, FilenameFormatDialogResult>(
+            owner,
+            new FilenameFormatDialog(),
+            viewModel,
+            handler => viewModel.CloseRequested += handler,
+            handler => viewModel.CloseRequested -= handler);
+    }
 
-        void OnCloseRequested(FilenameFormatDialogResult? result)
+    private static async Task<TDialogResult?> ShowModalAsync<TCloseArg, TDialogResult>(
+        Window owner,
+        Window dialog,
+        object viewModel,
+        Action<Action<TCloseArg>> subscribeClose,
+        Action<Action<TCloseArg>> unsubscribeClose)
+    {
+        dialog.DataContext = viewModel;
+
+        void OnCloseRequested(TCloseArg result)
         {
             dialog.Close(result);
         }
 
-        viewModel.CloseRequested += OnCloseRequested;
+        subscribeClose(OnCloseRequested);
         try
         {
-            return await dialog.ShowDialog<FilenameFormatDialogResult?>(owner);
+            return await dialog.ShowDialog<TDialogResult?>(owner);
         }
         finally
         {
-            viewModel.CloseRequested -= OnCloseRequested;
+            unsubscribeClose(OnCloseRequested);
         }
     }
 

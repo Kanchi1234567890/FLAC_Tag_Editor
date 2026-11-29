@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FLAC_Tag_Editor.Models;
@@ -216,7 +214,7 @@ public sealed partial class BulkTagFieldViewModel : ViewModelBase
             return ValueMode switch
             {
                 BulkTagValueMode.StandardMultiValueText => MultiValueTagRules.CountStandardValues(Text),
-                BulkTagValueMode.CustomMultiValueText => CountCustomValues(Text),
+                BulkTagValueMode.CustomMultiValueText => MultiValueTagRules.CountCustomValues(Text),
                 _ => 0
             };
         }
@@ -450,7 +448,8 @@ public sealed partial class BulkTagFieldViewModel : ViewModelBase
     {
         if (ValueMode == BulkTagValueMode.UnsignedNumeric)
         {
-            return ParseUIntOrZero(currentText) == ParseUIntOrZero(baselineValue);
+            return TrackValueFormatRules.ParseUIntOrZero(currentText)
+                   == TrackValueFormatRules.ParseUIntOrZero(baselineValue);
         }
 
         return string.Equals(currentText, baselineValue, StringComparison.Ordinal);
@@ -461,9 +460,10 @@ public sealed partial class BulkTagFieldViewModel : ViewModelBase
         var text = rawValue ?? string.Empty;
         return ValueMode switch
         {
-            BulkTagValueMode.UnsignedNumeric => FormatUIntOrEmpty(ParseUIntOrZero(text)),
+            BulkTagValueMode.UnsignedNumeric => TrackValueFormatRules.FormatUIntOrEmpty(
+                TrackValueFormatRules.ParseUIntOrZero(text)),
             BulkTagValueMode.MultiLineText => text,
-            _ => NormalizeSingleLineText(text)
+            _ => TrackValueFormatRules.NormalizeSingleLineText(text)
         };
     }
 
@@ -471,9 +471,9 @@ public sealed partial class BulkTagFieldViewModel : ViewModelBase
     {
         return ValueMode switch
         {
-            BulkTagValueMode.UnsignedNumeric => SanitizeNumericText(rawValue, out _),
+            BulkTagValueMode.UnsignedNumeric => TrackValueFormatRules.SanitizeNumericText(rawValue, out _),
             BulkTagValueMode.MultiLineText => rawValue,
-            _ => NormalizeSingleLineText(rawValue)
+            _ => TrackValueFormatRules.NormalizeSingleLineText(rawValue)
         };
     }
 
@@ -481,9 +481,10 @@ public sealed partial class BulkTagFieldViewModel : ViewModelBase
     {
         return ValueMode switch
         {
-            BulkTagValueMode.UnsignedNumeric => FormatUIntOrEmpty(ParseUIntOrZero(Text)),
+            BulkTagValueMode.UnsignedNumeric => TrackValueFormatRules.FormatUIntOrEmpty(
+                TrackValueFormatRules.ParseUIntOrZero(Text)),
             BulkTagValueMode.MultiLineText => Text ?? string.Empty,
-            _ => NormalizeSingleLineText(Text ?? string.Empty)
+            _ => TrackValueFormatRules.NormalizeSingleLineText(Text)
         };
     }
 
@@ -509,68 +510,5 @@ public sealed partial class BulkTagFieldViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowResetButton));
         ClearCommand.NotifyCanExecuteChanged();
         ResetCommand.NotifyCanExecuteChanged();
-    }
-
-    internal static uint ParseUIntOrZero(string? text)
-    {
-        SanitizeNumericText(text, out var parsed);
-        return parsed;
-    }
-
-    internal static string FormatUIntOrEmpty(uint value)
-    {
-        return value > 0 ? value.ToString(CultureInfo.InvariantCulture) : string.Empty;
-    }
-
-    internal static string NormalizeSingleLineText(string value)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return string.Empty;
-        }
-
-        return value
-            .Replace("\r\n", " ", StringComparison.Ordinal)
-            .Replace('\n', ' ')
-            .Replace('\r', ' ');
-    }
-
-    private static string SanitizeNumericText(string? input, out uint parsed)
-    {
-        if (string.IsNullOrWhiteSpace(input))
-        {
-            parsed = 0;
-            return string.Empty;
-        }
-
-        var digits = new string(input.Where(char.IsAsciiDigit).ToArray());
-        if (digits.Length == 0)
-        {
-            parsed = 0;
-            return string.Empty;
-        }
-
-        if (uint.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out parsed))
-        {
-            return digits;
-        }
-
-        parsed = uint.MaxValue;
-        return uint.MaxValue.ToString(CultureInfo.InvariantCulture);
-    }
-
-    private static int CountCustomValues(string? text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return 0;
-        }
-
-        if (text.Contains(MultiValueTagRules.Separator, StringComparison.Ordinal))
-        {
-            return MultiValueTagRules.SplitSeparatedParts(text).Length;
-        }
-
-        return 1;
     }
 }
