@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="460" d:DesignHeight="200"
         x:Class="FLAC_Tag_Editor.Views.UnsavedChangesDialog"
         x:DataType="vm:UnsavedChangesDialogViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/FLAC Tag Editor.ico"
         Title="{Binding Title}"
         Width="{DynamicResource UnsavedDialogWidth}"
         SizeToContent="Height"

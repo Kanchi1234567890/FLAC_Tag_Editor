@@ -5,7 +5,16 @@
         <RootNamespace>FLAC_Tag_Editor</RootNamespace>
         <Nullable>enable</Nullable>
         <ApplicationManifest>app.manifest</ApplicationManifest>
+        <ApplicationIcon>Assets\FLAC Tag Editor.ico</ApplicationIcon>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <Version>1.0.0</Version>
+        <AssemblyVersion>1.0.0.0</AssemblyVersion>
+        <FileVersion>1.0.0.0</FileVersion>
+        <Product>FLAC Tag Editor</Product>
+        <Title>FLAC Tag Editor</Title>
+        <Description>Windows 用の高機能 FLAC タグエディタ</Description>
+        <Authors>Kanchi</Authors>
+        <Copyright>Lilycal Music</Copyright>
     </PropertyGroup>
 
     <ItemGroup>

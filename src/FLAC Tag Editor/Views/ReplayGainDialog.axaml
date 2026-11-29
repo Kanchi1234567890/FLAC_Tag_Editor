@@ -8,7 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="780" d:DesignHeight="600"
         x:Class="FLAC_Tag_Editor.Views.ReplayGainDialog"
         x:DataType="vm:ReplayGainDialogViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/FLAC Tag Editor.ico"
         Title="{DynamicResource ReplayGainDialogTitle}"
         Width="{DynamicResource ReplayGainDialogWidth}"
         Height="{DynamicResource ReplayGainDialogHeight}"

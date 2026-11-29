@@ -8,7 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="860" d:DesignHeight="660"
         x:Class="FLAC_Tag_Editor.Views.FilenameFormatDialog"
         x:DataType="vm:FilenameFormatDialogViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/FLAC Tag Editor.ico"
         Title="{DynamicResource FilenameFormatDialogTitle}"
         Width="{DynamicResource FilenameFormatDialogWidth}"
         Height="{DynamicResource FilenameFormatDialogHeight}"

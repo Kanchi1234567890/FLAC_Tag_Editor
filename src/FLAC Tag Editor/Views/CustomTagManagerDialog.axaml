@@ -7,7 +7,7 @@
         mc:Ignorable="d" d:DesignWidth="680" d:DesignHeight="480"
         x:Class="FLAC_Tag_Editor.Views.CustomTagManagerDialog"
         x:DataType="vm:CustomTagManagerDialogViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/FLAC Tag Editor.ico"
         Title="{DynamicResource CustomTagManagerDialogTitle}"
         Width="{DynamicResource CustomTagManagerDialogWidth}"
         Height="{DynamicResource CustomTagManagerDialogHeight}"

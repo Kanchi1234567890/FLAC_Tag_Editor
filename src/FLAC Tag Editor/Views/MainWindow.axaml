@@ -9,7 +9,7 @@
         x:Name="RootWindow"
         x:Class="FLAC_Tag_Editor.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/FLAC Tag Editor.ico"
         Title="{DynamicResource MainWindowTitle}"
         Width="{DynamicResource MainWindowWidth}"
         Height="{DynamicResource MainWindowHeight}"
