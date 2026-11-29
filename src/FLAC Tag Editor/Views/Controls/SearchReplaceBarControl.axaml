@@ -1,0 +1,260 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:FLAC_Tag_Editor.Models"
+             xmlns:vm="using:FLAC_Tag_Editor.ViewModels"
+             xmlns:views="using:FLAC_Tag_Editor.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="880"
+             x:Class="FLAC_Tag_Editor.Views.Controls.SearchReplaceBarControl"
+             x:DataType="vm:SearchReplaceViewModel"
+             IsVisible="{Binding IsOpen}">
+
+    <UserControl.Styles>
+        <Style Selector="ToggleButton.search-option">
+            <Setter Property="Padding" Value="{DynamicResource SearchOptionPadding}"/>
+            <Setter Property="MinHeight" Value="{DynamicResource CompactButtonMinHeight}"/>
+            <Setter Property="FontSize" Value="{DynamicResource LabelFontSize}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="ToggleButton.search-option:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SearchOptionCheckedBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SearchOptionCheckedBorderColor}"/>
+        </Style>
+        <Style Selector="Button.inline-clear">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}"/>
+            <Setter Property="Width" Value="{DynamicResource InlineClearButtonSize}"/>
+            <Setter Property="Height" Value="{DynamicResource InlineClearButtonSize}"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="{DynamicResource InlineClearButtonPadding}"/>
+            <Setter Property="Margin" Value="{DynamicResource InlineClearButtonMargin}"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+            <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="IsTabStop" Value="False"/>
+        </Style>
+        <Style Selector="Button.inline-clear:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource InlineClearButtonHoverBackgroundColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border KeyboardNavigation.TabNavigation="Local"
+            Background="{DynamicResource SearchBarBackgroundColor}"
+            BorderBrush="{DynamicResource MainWindowBorderColor}"
+            BorderThickness="{DynamicResource BottomBorderThickness}">
+        <Border.KeyBindings>
+            <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
+        </Border.KeyBindings>
+        <StackPanel Margin="{DynamicResource SearchBarPadding}"
+                    Spacing="{DynamicResource SmallItemSpacing}">
+            <!-- 検索行 -->
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}">
+                <ToggleButton Grid.Column="0"
+                              TabIndex="14"
+                              Content="{DynamicResource SearchToggleReplaceExpandText}"
+                              Classes="search-option"
+                              IsChecked="{Binding IsReplaceVisible, Mode=OneWay}"
+                              Command="{Binding ToggleReplaceSectionCommand}"
+                              ToolTip.Tip="{DynamicResource SearchToggleReplaceToolTip}"/>
+
+                <TextBox Grid.Column="1"
+                         TabIndex="1"
+                         Text="{Binding SearchPattern, Mode=TwoWay}"
+                         PlaceholderText="{DynamicResource SearchInputPlaceholder}"
+                         MinWidth="{DynamicResource SearchInputMinWidth}"
+                         Classes="editable-field"
+                         Classes.error="{Binding HasPatternError}"
+                         views:FocusBehavior.IsFocusRequested="{Binding IsSearchInputFocusRequested, Mode=TwoWay}">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding FindNextCommand}"/>
+                        <KeyBinding Gesture="Shift+Enter" Command="{Binding FindPreviousCommand}"/>
+                    </TextBox.KeyBindings>
+                    <TextBox.InnerRightContent>
+                        <Button Content="{DynamicResource ClearSearchTextButtonText}"
+                                Classes="inline-clear"
+                                IsVisible="{Binding HasSearchPattern}"
+                                Command="{Binding ClearSearchPatternCommand}"
+                                ToolTip.Tip="{DynamicResource ClearSearchPatternToolTip}"/>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+
+                <Button Grid.Column="2"
+                        TabIndex="5"
+                        Content="{DynamicResource SearchPreviousButtonText}"
+                        Command="{Binding FindPreviousCommand}"
+                        Width="{DynamicResource SearchNavButtonWidth}"
+                        MinHeight="{DynamicResource CompactButtonMinHeight}"
+                        Padding="{DynamicResource CompactButtonPadding}"
+                        HorizontalContentAlignment="Center"
+                        ToolTip.Tip="{DynamicResource SearchPreviousToolTip}"/>
+
+                <Button Grid.Column="3"
+                        TabIndex="6"
+                        Content="{DynamicResource SearchNextButtonText}"
+                        Command="{Binding FindNextCommand}"
+                        Width="{DynamicResource SearchNavButtonWidth}"
+                        MinHeight="{DynamicResource CompactButtonMinHeight}"
+                        Padding="{DynamicResource CompactButtonPadding}"
+                        HorizontalContentAlignment="Center"
+                        ToolTip.Tip="{DynamicResource SearchNextToolTip}"/>
+
+                <Button Grid.Column="4"
+                        TabIndex="15"
+                        Content="{DynamicResource SearchCloseButtonText}"
+                        Command="{Binding CloseCommand}"
+                        Width="{DynamicResource SearchCloseButtonWidth}"
+                        MinHeight="{DynamicResource CompactButtonMinHeight}"
+                        Padding="{DynamicResource CompactButtonPadding}"
+                        HorizontalContentAlignment="Center"
+                        ToolTip.Tip="{DynamicResource SearchCloseToolTip}"/>
+            </Grid>
+
+            <!-- 置換行 -->
+            <Grid IsVisible="{Binding IsReplaceVisible}"
+                  ColumnDefinitions="*,Auto,Auto"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}">
+                <TextBox Grid.Column="0"
+                         TabIndex="2"
+                         Text="{Binding ReplacementText, Mode=TwoWay}"
+                         PlaceholderText="{DynamicResource ReplaceInputPlaceholder}"
+                         MinWidth="{DynamicResource SearchInputMinWidth}"
+                         Classes="editable-field"
+                         views:FocusBehavior.IsFocusRequested="{Binding IsReplaceInputFocusRequested, Mode=TwoWay}">
+                    <TextBox.InnerRightContent>
+                        <Button Content="{DynamicResource ClearSearchTextButtonText}"
+                                Classes="inline-clear"
+                                IsVisible="{Binding HasReplacementText}"
+                                Command="{Binding ClearReplacementTextCommand}"
+                                ToolTip.Tip="{DynamicResource ClearReplacementTextToolTip}"/>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+
+                <Button Grid.Column="1"
+                        TabIndex="3"
+                        Content="{DynamicResource SearchReplaceSelectedText}"
+                        Command="{Binding ReplaceSelectedCommand}"
+                        Padding="{DynamicResource SearchOptionPadding}"
+                        MinHeight="{DynamicResource CompactButtonMinHeight}"
+                        FontSize="{DynamicResource LabelFontSize}"
+                        ToolTip.Tip="{DynamicResource SearchReplaceSelectedToolTip}"/>
+
+                <Button Grid.Column="2"
+                        TabIndex="4"
+                        Content="{DynamicResource SearchReplaceAllText}"
+                        Command="{Binding ReplaceAllCommand}"
+                        Padding="{DynamicResource SearchOptionPadding}"
+                        MinHeight="{DynamicResource CompactButtonMinHeight}"
+                        FontSize="{DynamicResource LabelFontSize}"
+                        ToolTip.Tip="{DynamicResource SearchReplaceAllToolTip}"/>
+            </Grid>
+
+            <!-- オプション・一致件数行（狭幅時は自動折り返し） -->
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="{DynamicResource DetailItemSpacing}">
+                <WrapPanel Grid.Column="0"
+                           Orientation="Horizontal"
+                           ItemSpacing="{DynamicResource SmallItemSpacing}"
+                           LineSpacing="{DynamicResource SmallItemSpacing}">
+                    <ComboBox ItemsSource="{Binding TargetOptions}"
+                              TabIndex="7"
+                              SelectedItem="{Binding SelectedTargetOption, Mode=TwoWay}"
+                              Width="{DynamicResource SearchTargetComboWidth}"
+                              FontSize="{DynamicResource LabelFontSize}"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{DynamicResource SearchTargetComboToolTip}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:SearchReplaceTargetOption">
+                                <TextBlock Text="{Binding DisplayName}"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip.Tip="{Binding DisplayName}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <ToggleButton Content="{DynamicResource SearchRegexButtonText}"
+                                  TabIndex="8"
+                                  Classes="search-option"
+                                  IsChecked="{Binding UseRegex, Mode=TwoWay}"
+                                  ToolTip.Tip="{DynamicResource SearchRegexToolTip}"/>
+
+                    <ToggleButton Content="{DynamicResource SearchCaseButtonText}"
+                                  TabIndex="9"
+                                  Classes="search-option"
+                                  IsChecked="{Binding IsCaseSensitive, Mode=TwoWay}"
+                                  ToolTip.Tip="{DynamicResource SearchCaseToolTip}"/>
+
+                    <ToggleButton Content="{DynamicResource SearchFilterButtonText}"
+                                  TabIndex="10"
+                                  Classes="search-option"
+                                  IsChecked="{Binding FilterMatchingOnly, Mode=TwoWay}"
+                                  ToolTip.Tip="{DynamicResource SearchFilterToolTip}"/>
+
+                    <CheckBox Content="{DynamicResource SearchPreserveExtensionText}"
+                              TabIndex="11"
+                              IsVisible="{Binding IsReplaceVisible}"
+                              IsChecked="{Binding PreserveFileExtension, Mode=TwoWay}"
+                              IsEnabled="{Binding ShowPreserveExtensionOption}"
+                              FontSize="{DynamicResource LabelFontSize}"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{DynamicResource SearchPreserveExtensionToolTip}"/>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="{DynamicResource PlayerControlSpacing}"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding IsReplaceVisible}">
+                        <TextBlock Text="{DynamicResource SearchInvalidCharLabelText}"
+                                   Foreground="{DynamicResource SecondaryTextColor}"
+                                   FontSize="{DynamicResource LabelFontSize}"
+                                   VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding InvalidCharOptions}"
+                                  TabIndex="12"
+                                  SelectedItem="{Binding SelectedInvalidCharOption, Mode=TwoWay}"
+                                  IsEnabled="{Binding ShowPreserveExtensionOption}"
+                                  Width="{DynamicResource SearchInvalidCharComboWidth}"
+                                  FontSize="{DynamicResource LabelFontSize}"
+                                  VerticalAlignment="Center"
+                                  ToolTip.Tip="{DynamicResource SearchInvalidCharComboToolTip}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:InvalidFileNameCharOption">
+                                    <TextBlock Text="{Binding DisplayName}"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding DisplayName}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <ToggleButton Content="{DynamicResource SearchPreviewToggleText}"
+                                  TabIndex="13"
+                                  IsVisible="{Binding IsReplaceVisible}"
+                                  Classes="search-option"
+                                  IsChecked="{Binding IsPreviewVisible, Mode=OneWay}"
+                                  Command="{Binding TogglePreviewCommand}"
+                                  ToolTip.Tip="{DynamicResource SearchPreviewToggleToolTip}"/>
+                </WrapPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding MatchSummaryText}"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           TextAlignment="Right"/>
+            </Grid>
+
+            <!-- パターン構文・タイムアウトエラー -->
+            <TextBlock Text="{Binding PatternError}"
+                       IsVisible="{Binding HasPatternError}"
+                       Foreground="{DynamicResource ErrorTextColor}"
+                       FontSize="{DynamicResource LabelFontSize}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+    </Border>
+</UserControl>

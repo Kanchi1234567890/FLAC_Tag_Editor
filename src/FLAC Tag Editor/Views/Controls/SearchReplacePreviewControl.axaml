@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:FLAC_Tag_Editor.Models"
+             xmlns:vm="using:FLAC_Tag_Editor.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="880" d:DesignHeight="240"
+             x:Class="FLAC_Tag_Editor.Views.Controls.SearchReplacePreviewControl"
+             x:DataType="vm:SearchReplaceViewModel"
+             IsVisible="{Binding ShowPreviewPane}">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.preview-status">
+            <Setter Property="Foreground" Value="{DynamicResource PreviewReadyTextColor}"/>
+            <Setter Property="FontSize" Value="{DynamicResource LabelFontSize}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.preview-status.warning">
+            <Setter Property="Foreground" Value="{DynamicResource PreviewWarningTextColor}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="DataGrid.search-preview-grid DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource SearchPreviewColumnHeaderBackgroundColor}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource SearchPreviewBackgroundColor}"
+            BorderBrush="{DynamicResource SearchPreviewBorderColor}"
+            BorderThickness="{DynamicResource SearchPreviewBorderThickness}">
+        <Border.KeyBindings>
+            <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
+        </Border.KeyBindings>
+        <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0"
+                    Background="{DynamicResource SearchPreviewHeaderBackgroundColor}"
+                    BorderBrush="{DynamicResource SearchPreviewBorderColor}"
+                    BorderThickness="{DynamicResource BottomBorderThickness}"
+                    Padding="{DynamicResource SearchPreviewHeaderPadding}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding PreviewSummaryText}"
+                               Foreground="{DynamicResource TextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{DynamicResource SearchPreviewHintText}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <TextBlock Text="{DynamicResource SearchPreviewEmptyText}"
+                           IsVisible="{Binding !HasPreviewItems}"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           Padding="{DynamicResource SearchPreviewEmptyPadding}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+
+                <DataGrid IsVisible="{Binding HasPreviewItems}"
+                          Classes="search-preview-grid"
+                          ItemsSource="{Binding PreviewItems}"
+                          SelectedItem="{Binding SelectedPreviewItem, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserReorderColumns="False"
+                          CanUserResizeColumns="True"
+                          CanUserSortColumns="True"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{DynamicResource SearchPreviewGridLinesColor}"
+                          SelectionMode="Single"
+                          Background="{DynamicResource SearchPreviewBackgroundColor}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="トラック"
+                                            Binding="{Binding TrackDisplayName}"
+                                            SortMemberPath="TrackDisplayName"
+                                            Width="{StaticResource ColPreviewTrackWidth}"
+                                            MinWidth="{StaticResource ColPreviewTrackMinWidth}"
+                                            IsReadOnly="True"/>
+                        <DataGridTextColumn Header="項目"
+                                            Binding="{Binding FieldDisplayName}"
+                                            SortMemberPath="FieldDisplayName"
+                                            Width="{StaticResource ColPreviewFieldWidth}"
+                                            MinWidth="{StaticResource ColPreviewFieldMinWidth}"
+                                            IsReadOnly="True"/>
+                        <DataGridTextColumn Header="置換前"
+                                            Binding="{Binding BeforeValue}"
+                                            SortMemberPath="BeforeValue"
+                                            Width="{StaticResource ColPreviewBeforeWidth}"
+                                            MinWidth="{StaticResource ColPreviewValueMinWidth}"
+                                            IsReadOnly="True"/>
+                        <DataGridTextColumn Header="置換後"
+                                            Binding="{Binding AfterValue}"
+                                            SortMemberPath="AfterValue"
+                                            Width="{StaticResource ColPreviewAfterWidth}"
+                                            MinWidth="{StaticResource ColPreviewValueMinWidth}"
+                                            IsReadOnly="True"/>
+                        <DataGridTemplateColumn Header="状態"
+                                                SortMemberPath="StatusDisplay"
+                                                Width="{StaticResource ColPreviewStatusWidth}"
+                                                MinWidth="{StaticResource ColPreviewStatusMinWidth}"
+                                                IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="models:SearchReplacePreviewItem">
+                                    <TextBlock Text="{Binding StatusDisplay}"
+                                               ToolTip.Tip="{Binding StatusDisplay}"
+                                               Classes="preview-status"
+                                               Classes.warning="{Binding HasWarning}"
+                                               Margin="{DynamicResource CompactButtonPadding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,113 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dark Base Surface & Border Colors -->
+    <SolidColorBrush x:Key="MainWindowBackgroundColor" Color="#FF1E1E1E"/>
+    <SolidColorBrush x:Key="MainWindowBorderColor" Color="#FF333333"/>
+    <SolidColorBrush x:Key="ToolbarBackgroundColor" Color="#FF252526"/>
+    <SolidColorBrush x:Key="DetailPaneBackgroundColor" Color="#FF232325"/>
+    <SolidColorBrush x:Key="CardBackgroundColor" Color="#FF2B2B2E"/>
+    <SolidColorBrush x:Key="StatusBarBackgroundColor" Color="#FF18181A"/>
+    <SolidColorBrush x:Key="SplitterColor" Color="#FF333337"/>
+
+    <!-- Input Field Colors -->
+    <SolidColorBrush x:Key="ReadOnlyFieldBackgroundColor" Color="#FF1B1B1D"/>
+    <SolidColorBrush x:Key="ReadOnlyFieldBorderColor" Color="#FF38383D"/>
+    <SolidColorBrush x:Key="EditableFieldBackgroundColor" Color="#FF2A2A2E"/>
+    <SolidColorBrush x:Key="EditableFieldBorderColor" Color="#FF4A4A52"/>
+
+    <!-- Text & Semantic Status Colors -->
+    <SolidColorBrush x:Key="TextColor" Color="#FFF3F3F3"/>
+    <SolidColorBrush x:Key="SecondaryTextColor" Color="#FFA6A6AE"/>
+    <SolidColorBrush x:Key="SectionHeaderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="DirtyIndicatorColor" Color="#FFFFC857"/>
+    <SolidColorBrush x:Key="ArtworkIndicatorColor" Color="#FF64B5F6"/>
+    <SolidColorBrush x:Key="DirtyBannerBackgroundColor" Color="#33FFC857"/>
+    <SolidColorBrush x:Key="DirtyBannerBorderColor" Color="#88FFC857"/>
+    <SolidColorBrush x:Key="ErrorTextColor" Color="#FFFF6B6B"/>
+    <SolidColorBrush x:Key="ErrorBorderColor" Color="#FFE05252"/>
+    <SolidColorBrush x:Key="PreviewWarningTextColor" Color="#FFFFB74D"/>
+    <SolidColorBrush x:Key="PreviewReadyTextColor" Color="#FF81C784"/>
+
+    <!-- Primary / Danger Action Button Accent Colors -->
+    <SolidColorBrush x:Key="PrimarySaveButtonBackgroundColor" Color="#FF2B4C7E"/>
+    <SolidColorBrush x:Key="PrimarySaveButtonBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="PrimarySaveButtonHoverBackgroundColor" Color="#FF355C96"/>
+    <SolidColorBrush x:Key="PrimarySaveButtonPressedBackgroundColor" Color="#FF233E68"/>
+    <SolidColorBrush x:Key="DangerActionButtonBackgroundColor" Color="#FF4E2D38"/>
+    <SolidColorBrush x:Key="DangerActionButtonBorderColor" Color="#FFE58A9B"/>
+    <SolidColorBrush x:Key="DangerActionButtonHoverBackgroundColor" Color="#FF643A48"/>
+    <SolidColorBrush x:Key="DangerActionButtonPressedBackgroundColor" Color="#FF3E222B"/>
+
+    <!-- Toolbar & Track Grid Grouping Colors -->
+    <SolidColorBrush x:Key="ToolbarActiveButtonBackgroundColor" Color="#FF2B4C7E"/>
+    <SolidColorBrush x:Key="ToolbarActiveButtonBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderBackgroundColor" Color="#FF262A33"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderHoverBackgroundColor" Color="#FF2E3440"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderBorderColor" Color="#FF3B4252"/>
+    <SolidColorBrush x:Key="TrackGridGroupHeaderForegroundColor" Color="#FFE6ECF5"/>
+
+    <!-- Search & Replace Colors -->
+    <SolidColorBrush x:Key="SearchBarBackgroundColor" Color="#FF242428"/>
+    <SolidColorBrush x:Key="SearchPreviewBackgroundColor" Color="#FF2A2D34"/>
+    <SolidColorBrush x:Key="SearchPreviewHeaderBackgroundColor" Color="#FF323640"/>
+    <SolidColorBrush x:Key="SearchPreviewColumnHeaderBackgroundColor" Color="#FF2F333C"/>
+    <SolidColorBrush x:Key="SearchPreviewBorderColor" Color="#FF454B58"/>
+    <SolidColorBrush x:Key="SearchPreviewGridLinesColor" Color="#FF3A3F4B"/>
+    <SolidColorBrush x:Key="SearchOptionCheckedBackgroundColor" Color="#FF2B4C7E"/>
+    <SolidColorBrush x:Key="SearchOptionCheckedBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="InlineClearButtonHoverBackgroundColor" Color="#33FFFFFF"/>
+
+    <!-- Artwork & Drag-Drop Colors -->
+    <SolidColorBrush x:Key="DropTargetBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="DropTargetOverlayBackgroundColor" Color="#CC1A2B3D"/>
+    <SolidColorBrush x:Key="SelectionBadgeBackgroundColor" Color="#3378B7FF"/>
+    <SolidColorBrush x:Key="SelectionBadgeBorderColor" Color="#8878B7FF"/>
+    <SolidColorBrush x:Key="ArtworkThumbSelectedBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="ArtworkThumbSelectedBackgroundColor" Color="#3378B7FF"/>
+    <SolidColorBrush x:Key="ArtworkThumbHoverBackgroundColor" Color="#22FFFFFF"/>
+    <SolidColorBrush x:Key="SyncButtonBackgroundColor" Color="#FF2B4C7E"/>
+    <SolidColorBrush x:Key="SyncButtonBorderColor" Color="#FF78B7FF"/>
+
+    <!-- Player & Bottom Action Bar Colors -->
+    <SolidColorBrush x:Key="PlayerBarBackgroundColor" Color="#FF222226"/>
+    <SolidColorBrush x:Key="ActionBarBackgroundColor" Color="#FF26262B"/>
+    <SolidColorBrush x:Key="PlayerPrimaryButtonBackgroundColor" Color="#FF2B4C7E"/>
+    <SolidColorBrush x:Key="PlayerPrimaryButtonBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="PlayerStatusBadgeBackgroundColor" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="PlayerStatusBadgeBorderColor" Color="#55A6A6AE"/>
+    <SolidColorBrush x:Key="PlayerStatusPlayingBackgroundColor" Color="#3378B7FF"/>
+    <SolidColorBrush x:Key="PlayerStatusPlayingBorderColor" Color="#8878B7FF"/>
+    <SolidColorBrush x:Key="PlayerStatusPausedBackgroundColor" Color="#33FFC857"/>
+    <SolidColorBrush x:Key="PlayerStatusPausedBorderColor" Color="#88FFC857"/>
+
+    <!-- Bulk Tag Editor Colors -->
+    <SolidColorBrush x:Key="BulkEditBannerBackgroundColor" Color="#FF262D3A"/>
+    <SolidColorBrush x:Key="BulkEditBannerBorderColor" Color="#6678B7FF"/>
+    <SolidColorBrush x:Key="BulkEditBannerActiveBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="BulkModifiedFieldBorderColor" Color="#FF78B7FF"/>
+    <SolidColorBrush x:Key="BulkClearedFieldBorderColor" Color="#FFE58A9B"/>
+    <SolidColorBrush x:Key="BulkClearedBadgeForegroundColor" Color="#FFE58A9B"/>
+
+    <!-- Dialog Specific Badge & Chip Colors -->
+    <SolidColorBrush x:Key="ReplayGainReadyBadgeBackgroundColor" Color="#3381C784"/>
+    <SolidColorBrush x:Key="ReplayGainErrorBadgeBackgroundColor" Color="#33FF6B6B"/>
+    <SolidColorBrush x:Key="FilenameStandardTagChipBackgroundColor" Color="#FF243B5C"/>
+    <SolidColorBrush x:Key="FilenameStandardTagChipBorderColor" Color="#FF64B5F6"/>
+    <SolidColorBrush x:Key="FilenameCustomTagChipBackgroundColor" Color="#FF382C54"/>
+    <SolidColorBrush x:Key="FilenameCustomTagChipBorderColor" Color="#FFB388FF"/>
+    <SolidColorBrush x:Key="FilenameLiteralChipBackgroundColor" Color="#FF2A2A2E"/>
+    <SolidColorBrush x:Key="FilenameLiteralChipBorderColor" Color="#FF52525C"/>
+    <SolidColorBrush x:Key="FilenameExtensionBadgeBackgroundColor" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="FilenameExtensionBadgeBorderColor" Color="#55A6A6AE"/>
+
+    <!-- Vector Icons (24x24 closed paths) -->
+    <StreamGeometry x:Key="PlayerPlayIconGeometry">M8,5.14V19.14L19,12.14L8,5.14Z</StreamGeometry>
+    <StreamGeometry x:Key="PlayerPauseIconGeometry">M14,19H18V5H14M6,19H10V5H6V19Z</StreamGeometry>
+    <StreamGeometry x:Key="PlayerStopIconGeometry">M6,6H18V18H6V6Z</StreamGeometry>
+    <StreamGeometry x:Key="PlayerPreviousIconGeometry">M6,18V6H8V18H6M9.5,12L18,6V18L9.5,12Z</StreamGeometry>
+    <StreamGeometry x:Key="PlayerNextIconGeometry">M16,18H18V6H16M6,18L14.5,12L6,6V18Z</StreamGeometry>
+    <StreamGeometry x:Key="PlayerVolumeIconGeometry">M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z</StreamGeometry>
+    <StreamGeometry x:Key="PlayerMuteIconGeometry">M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z</StreamGeometry>
+
+</ResourceDictionary>

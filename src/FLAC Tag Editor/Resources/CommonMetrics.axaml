@@ -1,0 +1,56 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Typography -->
+    <x:Double x:Key="SectionHeaderFontSize">13</x:Double>
+    <x:Double x:Key="LabelFontSize">11</x:Double>
+    <x:Double x:Key="SmallLabelFontSize">10</x:Double>
+    <x:Double x:Key="BodyFontSize">12</x:Double>
+    <x:Double x:Key="StatusFontSize">12</x:Double>
+    <x:Double x:Key="PlaceholderFontSize">14</x:Double>
+
+    <!-- Borders & Corner Radius -->
+    <Thickness x:Key="BottomBorderThickness">0,0,0,1</Thickness>
+    <Thickness x:Key="TopBorderThickness">0,1,0,0</Thickness>
+    <Thickness x:Key="LeftBorderThickness">1,0,0,0</Thickness>
+    <Thickness x:Key="SearchPreviewBorderThickness">0,1,0,1</Thickness>
+    <Thickness x:Key="ThinBorderThickness">1</Thickness>
+    <Thickness x:Key="DropHighlightBorderThickness">2</Thickness>
+    <CornerRadius x:Key="DefaultCornerRadius">4</CornerRadius>
+
+    <!-- Shared Spacing -->
+    <x:Double x:Key="ToolbarSpacing">8</x:Double>
+    <x:Double x:Key="StatusRightSpacing">16</x:Double>
+    <x:Double x:Key="PlayerBarSectionSpacing">8</x:Double>
+    <x:Double x:Key="PlayerControlSpacing">4</x:Double>
+    <x:Double x:Key="PlayerSeekSpacing">6</x:Double>
+    <x:Double x:Key="ActionBarButtonSpacing">6</x:Double>
+    <x:Double x:Key="DetailItemSpacing">8</x:Double>
+    <x:Double x:Key="SmallItemSpacing">6</x:Double>
+    <x:Double x:Key="ArtworkThumbContentSpacing">2</x:Double>
+
+    <!-- Shared Control Sizes & Paddings / Margins -->
+    <x:Double x:Key="CompactButtonMinHeight">24</x:Double>
+    <Thickness x:Key="CompactButtonPadding">8,2</Thickness>
+    <x:Double x:Key="RemoveTagButtonWidth">28</x:Double>
+    <x:Double x:Key="InlineClearButtonSize">20</x:Double>
+    <Thickness x:Key="InlineClearButtonMargin">0,0,4,0</Thickness>
+    <Thickness x:Key="InlineClearButtonPadding">0</Thickness>
+    <x:Double x:Key="ActionBarButtonMinHeight">28</x:Double>
+    <Thickness x:Key="ActionBarButtonPadding">10,5</Thickness>
+
+    <Thickness x:Key="DetailPanePadding">16</Thickness>
+    <Thickness x:Key="HorizontalTextMargin">16,0</Thickness>
+    <Thickness x:Key="SectionMargin">0,14,0,6</Thickness>
+    <Thickness x:Key="SubSectionMargin">0,10,0,4</Thickness>
+    <Thickness x:Key="FieldLabelMargin">0,6,0,2</Thickness>
+    <Thickness x:Key="CounterSeparatorMargin">4,0</Thickness>
+    <Thickness x:Key="DirtyBannerPadding">10,6</Thickness>
+    <Thickness x:Key="CustomTagCardPadding">8</Thickness>
+    <Thickness x:Key="CustomTagCardMargin">0,0,0,8</Thickness>
+    <Thickness x:Key="ArtworkActionButtonPadding">10,4</Thickness>
+    <Thickness x:Key="SelectionBadgePadding">10,4</Thickness>
+    <Thickness x:Key="PlayerStatusBadgePadding">6,1</Thickness>
+    <Thickness x:Key="SearchPreviewHeaderPadding">10,5</Thickness>
+
+</ResourceDictionary>

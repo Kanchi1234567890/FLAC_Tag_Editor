@@ -1,0 +1,97 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- セクション見出し・フィールドラベル -->
+    <Style Selector="TextBlock.section-header">
+        <Setter Property="Foreground" Value="{DynamicResource SectionHeaderColor}"/>
+        <Setter Property="FontSize" Value="{DynamicResource SectionHeaderFontSize}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="{DynamicResource SectionMargin}"/>
+    </Style>
+
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}"/>
+        <Setter Property="FontSize" Value="{DynamicResource LabelFontSize}"/>
+        <Setter Property="Margin" Value="{DynamicResource FieldLabelMargin}"/>
+    </Style>
+
+    <!-- 編集可能・読み取り専用 TextBox -->
+    <Style Selector="TextBox.editable-field">
+        <Setter Property="IsReadOnly" Value="False"/>
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+        <Setter Property="Background" Value="{DynamicResource EditableFieldBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource EditableFieldBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+    </Style>
+    <Style Selector="TextBox.editable-field.error">
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderColor}"/>
+    </Style>
+
+    <Style Selector="TextBox.readonly-field">
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+        <Setter Property="Background" Value="{DynamicResource ReadOnlyFieldBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ReadOnlyFieldBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+    </Style>
+    <Style Selector="TextBox.readonly-field.error">
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderColor}"/>
+    </Style>
+
+    <!-- ダイアログ共通カード枠 -->
+    <Style Selector="Border.dialog-card">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource MainWindowBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+        <Setter Property="Padding" Value="{DynamicResource ReplayGainCardPadding}"/>
+    </Style>
+
+    <!-- アクションバー共通ボタン寸法（下部アクションバー・右ペイン一括編集バナー共用） -->
+    <Style Selector="Button.action-bar-button">
+        <Setter Property="MinHeight" Value="{DynamicResource ActionBarButtonMinHeight}"/>
+        <Setter Property="Padding" Value="{DynamicResource ActionBarButtonPadding}"/>
+        <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+    <!-- プライマリ肯定ボタン（ダイアログ・下部アクションバー・一括編集バナー共通） -->
+    <Style Selector="Button.dialog-primary, Button.action-bar-primary">
+        <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.dialog-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.action-bar-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonHoverBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+    </Style>
+    <Style Selector="Button.dialog-primary:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.action-bar-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonPressedBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
+    </Style>
+
+    <!-- ソフトローズ注意・破棄ボタン（ダイアログ・下部アクションバー共通） -->
+    <Style Selector="Button.dialog-danger, Button.action-bar-danger">
+        <Setter Property="Background" Value="{DynamicResource DangerActionButtonBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerActionButtonBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+    </Style>
+    <Style Selector="Button.dialog-danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.action-bar-danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DangerActionButtonHoverBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerActionButtonBorderColor}"/>
+    </Style>
+    <Style Selector="Button.dialog-danger:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.action-bar-danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DangerActionButtonPressedBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerActionButtonBorderColor}"/>
+    </Style>
+
+</Styles>

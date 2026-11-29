@@ -1,0 +1,581 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FLAC_Tag_Editor.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="360"
+             x:Name="Root"
+             x:Class="FLAC_Tag_Editor.Views.Controls.BulkTagEditorControl"
+             x:DataType="vm:MainWindowViewModel"
+             IsVisible="{Binding HasMultipleSelectedTracks}">
+
+    <UserControl.Styles>
+        <Style Selector="TextBox.editable-field.bulk-modified">
+            <Setter Property="BorderBrush" Value="{DynamicResource BulkModifiedFieldBorderColor}"/>
+        </Style>
+        <Style Selector="TextBox.editable-field.bulk-cleared">
+            <Setter Property="BorderBrush" Value="{DynamicResource BulkClearedFieldBorderColor}"/>
+        </Style>
+        <Style Selector="TextBlock.bulk-state-badge">
+            <Setter Property="Foreground" Value="{DynamicResource SectionHeaderColor}"/>
+            <Setter Property="FontSize" Value="{DynamicResource SmallLabelFontSize}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.bulk-state-badge.cleared">
+            <Setter Property="Foreground" Value="{DynamicResource BulkClearedBadgeForegroundColor}"/>
+        </Style>
+        <Style Selector="Button.bulk-inline-action">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}"/>
+            <Setter Property="Width" Value="{DynamicResource BulkInlineActionButtonSize}"/>
+            <Setter Property="Height" Value="{DynamicResource BulkInlineActionButtonSize}"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="{DynamicResource InlineClearButtonPadding}"/>
+            <Setter Property="Margin" Value="{DynamicResource BulkInlineActionButtonMargin}"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+            <Setter Property="FontSize" Value="{DynamicResource LabelFontSize}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="IsTabStop" Value="False"/>
+        </Style>
+        <Style Selector="Button.bulk-inline-action:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource InlineClearButtonHoverBackgroundColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel DataContext="{Binding BulkTagEditor}"
+                x:DataType="vm:BulkTagEditorViewModel">
+
+        <!-- 基本タグ（一括編集） -->
+        <TextBlock Text="基本タグ"
+                   Classes="section-header"
+                   IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.HasVisibleBasicTags}"/>
+
+        <!-- タイトル（案A：位置合わせのため読み取り専用・非活性で保持） -->
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Title.IsVisible}">
+            <TextBlock Text="タイトル" Classes="field-label"/>
+            <TextBox PlaceholderText="{DynamicResource BulkEditPerTrackPlaceholder}"
+                     ToolTip.Tip="{DynamicResource BulkEditPerTrackToolTip}"
+                     Classes="readonly-field"
+                     IsEnabled="False"/>
+        </StackPanel>
+
+        <!-- アーティスト -->
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Artist.IsVisible}">
+            <Grid ColumnDefinitions="Auto,Auto,*"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                  Margin="{DynamicResource FieldLabelMargin}">
+                <TextBlock Grid.Column="0"
+                           Text="アーティスト"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Artist.StateBadgeText}"
+                           IsVisible="{Binding Artist.HasPendingChange}"
+                           Classes="bulk-state-badge"
+                           Classes.cleared="{Binding Artist.IsCleared}"/>
+                <TextBlock Grid.Column="2"
+                           Text="{Binding Artist.MultiValueBadgeText}"
+                           IsVisible="{Binding Artist.HasMultipleValues}"
+                           Foreground="{DynamicResource SectionHeaderColor}"
+                           FontSize="{DynamicResource SmallLabelFontSize}"
+                           HorizontalAlignment="Right"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding Artist.MultiValueBadgeText}"
+                           VerticalAlignment="Center"/>
+            </Grid>
+            <TextBox Text="{Binding Artist.Text, Mode=TwoWay}"
+                     PlaceholderText="{Binding Artist.PlaceholderText}"
+                     ToolTip.Tip="{Binding Artist.FieldToolTipText}"
+                     Classes="editable-field"
+                     Classes.bulk-modified="{Binding Artist.IsModified}"
+                     Classes.bulk-cleared="{Binding Artist.IsCleared}">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                </TextBox.KeyBindings>
+                <TextBox.InnerRightContent>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                Classes="bulk-inline-action"
+                                IsVisible="{Binding Artist.ShowClearButton}"
+                                Command="{Binding Artist.ClearCommand}"
+                                ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                        <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                Classes="bulk-inline-action"
+                                IsVisible="{Binding Artist.ShowResetButton}"
+                                Command="{Binding Artist.ResetCommand}"
+                                ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                    </StackPanel>
+                </TextBox.InnerRightContent>
+            </TextBox>
+        </StackPanel>
+
+        <!-- アルバム -->
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Album.IsVisible}">
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                  Margin="{DynamicResource FieldLabelMargin}">
+                <TextBlock Grid.Column="0"
+                           Text="アルバム"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Album.StateBadgeText}"
+                           IsVisible="{Binding Album.HasPendingChange}"
+                           Classes="bulk-state-badge"
+                           Classes.cleared="{Binding Album.IsCleared}"/>
+            </Grid>
+            <TextBox Text="{Binding Album.Text, Mode=TwoWay}"
+                     PlaceholderText="{Binding Album.PlaceholderText}"
+                     ToolTip.Tip="{Binding Album.FieldToolTipText}"
+                     Classes="editable-field"
+                     Classes.bulk-modified="{Binding Album.IsModified}"
+                     Classes.bulk-cleared="{Binding Album.IsCleared}">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                </TextBox.KeyBindings>
+                <TextBox.InnerRightContent>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                Classes="bulk-inline-action"
+                                IsVisible="{Binding Album.ShowClearButton}"
+                                Command="{Binding Album.ClearCommand}"
+                                ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                        <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                Classes="bulk-inline-action"
+                                IsVisible="{Binding Album.ShowResetButton}"
+                                Command="{Binding Album.ResetCommand}"
+                                ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                    </StackPanel>
+                </TextBox.InnerRightContent>
+            </TextBox>
+        </StackPanel>
+
+        <!-- アルバムアーティスト -->
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.AlbumArtist.IsVisible}">
+            <Grid ColumnDefinitions="Auto,Auto,*"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                  Margin="{DynamicResource FieldLabelMargin}">
+                <TextBlock Grid.Column="0"
+                           Text="アルバムアーティスト"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding AlbumArtist.StateBadgeText}"
+                           IsVisible="{Binding AlbumArtist.HasPendingChange}"
+                           Classes="bulk-state-badge"
+                           Classes.cleared="{Binding AlbumArtist.IsCleared}"/>
+                <TextBlock Grid.Column="2"
+                           Text="{Binding AlbumArtist.MultiValueBadgeText}"
+                           IsVisible="{Binding AlbumArtist.HasMultipleValues}"
+                           Foreground="{DynamicResource SectionHeaderColor}"
+                           FontSize="{DynamicResource SmallLabelFontSize}"
+                           HorizontalAlignment="Right"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding AlbumArtist.MultiValueBadgeText}"
+                           VerticalAlignment="Center"/>
+            </Grid>
+            <TextBox Text="{Binding AlbumArtist.Text, Mode=TwoWay}"
+                     PlaceholderText="{Binding AlbumArtist.PlaceholderText}"
+                     ToolTip.Tip="{Binding AlbumArtist.FieldToolTipText}"
+                     Classes="editable-field"
+                     Classes.bulk-modified="{Binding AlbumArtist.IsModified}"
+                     Classes.bulk-cleared="{Binding AlbumArtist.IsCleared}">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                </TextBox.KeyBindings>
+                <TextBox.InnerRightContent>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                Classes="bulk-inline-action"
+                                IsVisible="{Binding AlbumArtist.ShowClearButton}"
+                                Command="{Binding AlbumArtist.ClearCommand}"
+                                ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                        <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                Classes="bulk-inline-action"
+                                IsVisible="{Binding AlbumArtist.ShowResetButton}"
+                                Command="{Binding AlbumArtist.ResetCommand}"
+                                ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                    </StackPanel>
+                </TextBox.InnerRightContent>
+            </TextBox>
+        </StackPanel>
+
+        <!-- トラック（番号は非活性保持／総数は一括編集）＆ ディスク（番号・総数とも一括編集） -->
+        <Grid ColumnDefinitions="*,*"
+              ColumnSpacing="{DynamicResource DetailItemSpacing}"
+              IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.IsTrackOrDiscVisible}">
+            <StackPanel Grid.Column="0"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Track.IsVisible}">
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                      Margin="{DynamicResource FieldLabelMargin}">
+                    <TextBlock Grid.Column="0"
+                               Text="トラック (番号 / 総数)"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding TrackCount.StateBadgeText}"
+                               IsVisible="{Binding TrackCount.HasPendingChange}"
+                               Classes="bulk-state-badge"
+                               Classes.cleared="{Binding TrackCount.IsCleared}"
+                               TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto,*">
+                    <TextBox Grid.Column="0"
+                             PlaceholderText="{DynamicResource BulkEditPerTrackShortPlaceholder}"
+                             ToolTip.Tip="{DynamicResource BulkEditPerTrackToolTip}"
+                             Classes="readonly-field"
+                             IsEnabled="False"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{DynamicResource CounterSeparatorText}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               Margin="{DynamicResource CounterSeparatorMargin}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="2"
+                             Text="{Binding TrackCount.Text, Mode=TwoWay}"
+                             PlaceholderText="{Binding TrackCount.PlaceholderText}"
+                             ToolTip.Tip="{Binding TrackCount.FieldToolTipText}"
+                             Classes="editable-field"
+                             Classes.bulk-modified="{Binding TrackCount.IsModified}"
+                             Classes.bulk-cleared="{Binding TrackCount.IsCleared}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                        </TextBox.KeyBindings>
+                        <TextBox.InnerRightContent>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                        Classes="bulk-inline-action"
+                                        IsVisible="{Binding TrackCount.ShowClearButton}"
+                                        Command="{Binding TrackCount.ClearCommand}"
+                                        ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                                <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                        Classes="bulk-inline-action"
+                                        IsVisible="{Binding TrackCount.ShowResetButton}"
+                                        Command="{Binding TrackCount.ResetCommand}"
+                                        ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                            </StackPanel>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Disc.IsVisible}">
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                      Margin="{DynamicResource FieldLabelMargin}">
+                    <TextBlock Grid.Column="0"
+                               Text="ディスク (番号 / 総数)"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding DiscStateBadgeText}"
+                               IsVisible="{Binding HasDiscPendingChange}"
+                               Classes="bulk-state-badge"
+                               Classes.cleared="{Binding IsDiscClearedOnly}"
+                               TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto,*">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding DiscNumber.Text, Mode=TwoWay}"
+                             PlaceholderText="{Binding DiscNumber.PlaceholderText}"
+                             ToolTip.Tip="{Binding DiscNumber.FieldToolTipText}"
+                             Classes="editable-field"
+                             Classes.bulk-modified="{Binding DiscNumber.IsModified}"
+                             Classes.bulk-cleared="{Binding DiscNumber.IsCleared}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                        </TextBox.KeyBindings>
+                        <TextBox.InnerRightContent>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                        Classes="bulk-inline-action"
+                                        IsVisible="{Binding DiscNumber.ShowClearButton}"
+                                        Command="{Binding DiscNumber.ClearCommand}"
+                                        ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                                <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                        Classes="bulk-inline-action"
+                                        IsVisible="{Binding DiscNumber.ShowResetButton}"
+                                        Command="{Binding DiscNumber.ResetCommand}"
+                                        ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                            </StackPanel>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+                    <TextBlock Grid.Column="1"
+                               Text="{DynamicResource CounterSeparatorText}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               Margin="{DynamicResource CounterSeparatorMargin}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="2"
+                             Text="{Binding DiscCount.Text, Mode=TwoWay}"
+                             PlaceholderText="{Binding DiscCount.PlaceholderText}"
+                             ToolTip.Tip="{Binding DiscCount.FieldToolTipText}"
+                             Classes="editable-field"
+                             Classes.bulk-modified="{Binding DiscCount.IsModified}"
+                             Classes.bulk-cleared="{Binding DiscCount.IsCleared}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                        </TextBox.KeyBindings>
+                        <TextBox.InnerRightContent>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                        Classes="bulk-inline-action"
+                                        IsVisible="{Binding DiscCount.ShowClearButton}"
+                                        Command="{Binding DiscCount.ClearCommand}"
+                                        ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                                <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                        Classes="bulk-inline-action"
+                                        IsVisible="{Binding DiscCount.ShowResetButton}"
+                                        Command="{Binding DiscCount.ResetCommand}"
+                                        ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                            </StackPanel>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <!-- 年 ＆ ジャンル -->
+        <Grid ColumnDefinitions="*,2*"
+              ColumnSpacing="{DynamicResource DetailItemSpacing}"
+              IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.IsYearOrGenreVisible}">
+            <StackPanel Grid.Column="0"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Year.IsVisible}">
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                      Margin="{DynamicResource FieldLabelMargin}">
+                    <TextBlock Grid.Column="0"
+                               Text="年"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Year.StateBadgeText}"
+                               IsVisible="{Binding Year.HasPendingChange}"
+                               Classes="bulk-state-badge"
+                               Classes.cleared="{Binding Year.IsCleared}"
+                               TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <TextBox Text="{Binding Year.Text, Mode=TwoWay}"
+                         PlaceholderText="{Binding Year.PlaceholderText}"
+                         ToolTip.Tip="{Binding Year.FieldToolTipText}"
+                         Classes="editable-field"
+                         Classes.bulk-modified="{Binding Year.IsModified}"
+                         Classes.bulk-cleared="{Binding Year.IsCleared}">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                    </TextBox.KeyBindings>
+                    <TextBox.InnerRightContent>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                    Classes="bulk-inline-action"
+                                    IsVisible="{Binding Year.ShowClearButton}"
+                                    Command="{Binding Year.ClearCommand}"
+                                    ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                            <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                    Classes="bulk-inline-action"
+                                    IsVisible="{Binding Year.ShowResetButton}"
+                                    Command="{Binding Year.ResetCommand}"
+                                    ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                        </StackPanel>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Genre.IsVisible}">
+                <Grid ColumnDefinitions="Auto,Auto,*"
+                      ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                      Margin="{DynamicResource FieldLabelMargin}">
+                    <TextBlock Grid.Column="0"
+                               Text="ジャンル"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Genre.StateBadgeText}"
+                               IsVisible="{Binding Genre.HasPendingChange}"
+                               Classes="bulk-state-badge"
+                               Classes.cleared="{Binding Genre.IsCleared}"/>
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding Genre.MultiValueBadgeText}"
+                               IsVisible="{Binding Genre.HasMultipleValues}"
+                               Foreground="{DynamicResource SectionHeaderColor}"
+                               FontSize="{DynamicResource SmallLabelFontSize}"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Genre.MultiValueBadgeText}"
+                               VerticalAlignment="Center"/>
+                </Grid>
+                <TextBox Text="{Binding Genre.Text, Mode=TwoWay}"
+                         PlaceholderText="{Binding Genre.PlaceholderText}"
+                         ToolTip.Tip="{Binding Genre.FieldToolTipText}"
+                         Classes="editable-field"
+                         Classes.bulk-modified="{Binding Genre.IsModified}"
+                         Classes.bulk-cleared="{Binding Genre.IsCleared}">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                    </TextBox.KeyBindings>
+                    <TextBox.InnerRightContent>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                    Classes="bulk-inline-action"
+                                    IsVisible="{Binding Genre.ShowClearButton}"
+                                    Command="{Binding Genre.ClearCommand}"
+                                    ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                            <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                    Classes="bulk-inline-action"
+                                    IsVisible="{Binding Genre.ShowResetButton}"
+                                    Command="{Binding Genre.ResetCommand}"
+                                    ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                        </StackPanel>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+            </StackPanel>
+        </Grid>
+
+        <!-- コメント（複数行・Ctrl+Enter で適用） -->
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Comment.IsVisible}">
+            <Grid ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                  Margin="{DynamicResource FieldLabelMargin}">
+                <TextBlock Grid.Column="0"
+                           Text="コメント"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Comment.StateBadgeText}"
+                           IsVisible="{Binding Comment.HasPendingChange}"
+                           Classes="bulk-state-badge"
+                           Classes.cleared="{Binding Comment.IsCleared}"/>
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                            Classes="bulk-inline-action"
+                            IsVisible="{Binding Comment.ShowClearButton}"
+                            Command="{Binding Comment.ClearCommand}"
+                            ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                    <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                            Classes="bulk-inline-action"
+                            IsVisible="{Binding Comment.ShowResetButton}"
+                            Command="{Binding Comment.ResetCommand}"
+                            ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                </StackPanel>
+            </Grid>
+            <TextBox Text="{Binding Comment.Text, Mode=TwoWay}"
+                     PlaceholderText="{Binding Comment.PlaceholderText}"
+                     ToolTip.Tip="{Binding Comment.FieldToolTipText}"
+                     Classes="editable-field"
+                     Classes.bulk-modified="{Binding Comment.IsModified}"
+                     Classes.bulk-cleared="{Binding Comment.IsCleared}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="{DynamicResource CommentFieldMinHeight}">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Ctrl+Enter" Command="{Binding ApplyCommand}"/>
+                </TextBox.KeyBindings>
+            </TextBox>
+        </StackPanel>
+
+        <!-- 独自タグ (Vorbis Comment・定義済み一括編集) -->
+        <Grid ColumnDefinitions="*,Auto" Margin="{DynamicResource SectionMargin}">
+            <TextBlock Grid.Column="0"
+                       Text="独自タグ (Vorbis Comment)"
+                       Foreground="{DynamicResource SectionHeaderColor}"
+                       FontSize="{DynamicResource SectionHeaderFontSize}"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+            <Button Grid.Column="1"
+                    Content="{DynamicResource ManageCustomTagsButtonText}"
+                    Command="{Binding #Root.((vm:MainWindowViewModel)DataContext).OpenCustomTagManagerCommand}"
+                    ToolTip.Tip="{DynamicResource ManageCustomTagsToolTip}"
+                    Padding="{DynamicResource CompactButtonPadding}"
+                    MinHeight="{DynamicResource CompactButtonMinHeight}"
+                    FontSize="{DynamicResource LabelFontSize}"/>
+        </Grid>
+
+        <TextBlock Text="{DynamicResource NoVisibleDefinedCustomTagsPlaceholderText}"
+                   IsVisible="{Binding !#Root.((vm:MainWindowViewModel)DataContext).CustomTagCatalog.HasVisibleDefinitions}"
+                   Foreground="{DynamicResource SecondaryTextColor}"
+                   FontSize="{DynamicResource LabelFontSize}"
+                   TextWrapping="Wrap"/>
+
+        <ItemsControl ItemsSource="{Binding DefinedCustomTags}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BulkTagFieldViewModel">
+                    <StackPanel IsVisible="{Binding Definition.IsVisible}">
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                              Margin="{DynamicResource FieldLabelMargin}">
+                            <StackPanel Grid.Column="0"
+                                        Orientation="Horizontal"
+                                        Spacing="{DynamicResource SmallItemSpacing}">
+                                <TextBlock Text="{Binding Definition.DisplayLabel}"
+                                           Foreground="{DynamicResource SecondaryTextColor}"
+                                           FontSize="{DynamicResource LabelFontSize}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Definition.Key, StringFormat='({0})'}"
+                                           IsVisible="{Binding Definition.HasCustomLabel}"
+                                           Foreground="{DynamicResource SecondaryTextColor}"
+                                           FontSize="{DynamicResource SmallLabelFontSize}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding StateBadgeText}"
+                                       IsVisible="{Binding HasPendingChange}"
+                                       Classes="bulk-state-badge"
+                                       Classes.cleared="{Binding IsCleared}"/>
+                            <TextBlock Grid.Column="2"
+                                       Text="{Binding MultiValueBadgeText}"
+                                       IsVisible="{Binding HasMultipleValues}"
+                                       Foreground="{DynamicResource SectionHeaderColor}"
+                                       FontSize="{DynamicResource SmallLabelFontSize}"
+                                       HorizontalAlignment="Right"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding MultiValueBadgeText}"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBox Text="{Binding Text, Mode=TwoWay}"
+                                 PlaceholderText="{Binding PlaceholderText}"
+                                 ToolTip.Tip="{Binding FieldToolTipText}"
+                                 Classes="editable-field"
+                                 Classes.bulk-modified="{Binding IsModified}"
+                                 Classes.bulk-cleared="{Binding IsCleared}"
+                                 TextWrapping="Wrap">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}"/>
+                            </TextBox.KeyBindings>
+                            <TextBox.InnerRightContent>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="{DynamicResource BulkEditInlineClearButtonText}"
+                                            Classes="bulk-inline-action"
+                                            IsVisible="{Binding ShowClearButton}"
+                                            Command="{Binding ClearCommand}"
+                                            ToolTip.Tip="{DynamicResource BulkEditInlineClearToolTip}"/>
+                                    <Button Content="{DynamicResource BulkEditInlineResetButtonText}"
+                                            Classes="bulk-inline-action"
+                                            IsVisible="{Binding ShowResetButton}"
+                                            Command="{Binding ResetCommand}"
+                                            ToolTip.Tip="{DynamicResource BulkEditInlineResetToolTip}"/>
+                                </StackPanel>
+                            </TextBox.InnerRightContent>
+                        </TextBox>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

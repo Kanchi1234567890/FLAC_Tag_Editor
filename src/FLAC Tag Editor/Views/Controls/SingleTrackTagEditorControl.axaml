@@ -1,0 +1,320 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FLAC_Tag_Editor.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="360"
+             x:Name="Root"
+             x:Class="FLAC_Tag_Editor.Views.Controls.SingleTrackTagEditorControl"
+             x:DataType="vm:MainWindowViewModel"
+             IsVisible="{Binding !HasMultipleSelectedTracks}">
+
+    <StackPanel DataContext="{Binding SelectedTrack}"
+                x:DataType="vm:TrackItemViewModel">
+
+        <!-- 基本タグ -->
+        <TextBlock Text="基本タグ"
+                   Classes="section-header"
+                   IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.HasVisibleBasicTags}"/>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Title.IsVisible}">
+            <TextBlock Text="タイトル" Classes="field-label"/>
+            <TextBox Text="{Binding Title, Mode=TwoWay}" Classes="editable-field"/>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Artist.IsVisible}">
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                  Margin="{DynamicResource FieldLabelMargin}">
+                <TextBlock Grid.Column="0"
+                           Text="アーティスト"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ArtistMultiValueBadgeText}"
+                           IsVisible="{Binding HasMultipleArtists}"
+                           Foreground="{DynamicResource SectionHeaderColor}"
+                           FontSize="{DynamicResource SmallLabelFontSize}"
+                           HorizontalAlignment="Right"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding ArtistMultiValueBadgeText}"
+                           VerticalAlignment="Center"/>
+            </Grid>
+            <TextBox Text="{Binding Artist, Mode=TwoWay}" Classes="editable-field"/>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Album.IsVisible}">
+            <TextBlock Text="アルバム" Classes="field-label"/>
+            <TextBox Text="{Binding Album, Mode=TwoWay}" Classes="editable-field"/>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.AlbumArtist.IsVisible}">
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                  Margin="{DynamicResource FieldLabelMargin}">
+                <TextBlock Grid.Column="0"
+                           Text="アルバムアーティスト"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding AlbumArtistMultiValueBadgeText}"
+                           IsVisible="{Binding HasMultipleAlbumArtists}"
+                           Foreground="{DynamicResource SectionHeaderColor}"
+                           FontSize="{DynamicResource SmallLabelFontSize}"
+                           HorizontalAlignment="Right"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding AlbumArtistMultiValueBadgeText}"
+                           VerticalAlignment="Center"/>
+            </Grid>
+            <TextBox Text="{Binding AlbumArtist, Mode=TwoWay}" Classes="editable-field"/>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,*"
+              ColumnSpacing="{DynamicResource DetailItemSpacing}"
+              IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.IsTrackOrDiscVisible}">
+            <StackPanel Grid.Column="0"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Track.IsVisible}">
+                <TextBlock Text="トラック (番号 / 総数)" Classes="field-label"/>
+                <Grid ColumnDefinitions="*,Auto,*">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding TrackNumberText, Mode=TwoWay}"
+                             PlaceholderText="{DynamicResource CounterNumberPlaceholder}"
+                             Classes="editable-field"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{DynamicResource CounterSeparatorText}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               Margin="{DynamicResource CounterSeparatorMargin}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="2"
+                             Text="{Binding TrackCountText, Mode=TwoWay}"
+                             PlaceholderText="{DynamicResource CounterTotalPlaceholder}"
+                             Classes="editable-field"/>
+                </Grid>
+            </StackPanel>
+            <StackPanel Grid.Column="1"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Disc.IsVisible}">
+                <TextBlock Text="ディスク (番号 / 総数)" Classes="field-label"/>
+                <Grid ColumnDefinitions="*,Auto,*">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding DiscNumberText, Mode=TwoWay}"
+                             PlaceholderText="{DynamicResource CounterNumberPlaceholder}"
+                             Classes="editable-field"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{DynamicResource CounterSeparatorText}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               Margin="{DynamicResource CounterSeparatorMargin}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="2"
+                             Text="{Binding DiscCountText, Mode=TwoWay}"
+                             PlaceholderText="{DynamicResource CounterTotalPlaceholder}"
+                             Classes="editable-field"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,2*"
+              ColumnSpacing="{DynamicResource DetailItemSpacing}"
+              IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.IsYearOrGenreVisible}">
+            <StackPanel Grid.Column="0"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Year.IsVisible}">
+                <TextBlock Text="年" Classes="field-label"/>
+                <TextBox Text="{Binding YearText, Mode=TwoWay}"
+                         PlaceholderText="{DynamicResource YearPlaceholder}"
+                         Classes="editable-field"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Genre.IsVisible}">
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                      Margin="{DynamicResource FieldLabelMargin}">
+                    <TextBlock Grid.Column="0"
+                               Text="ジャンル"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding GenreMultiValueBadgeText}"
+                               IsVisible="{Binding HasMultipleGenres}"
+                               Foreground="{DynamicResource SectionHeaderColor}"
+                               FontSize="{DynamicResource SmallLabelFontSize}"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding GenreMultiValueBadgeText}"
+                               VerticalAlignment="Center"/>
+                </Grid>
+                <TextBox Text="{Binding Genre, Mode=TwoWay}" Classes="editable-field"/>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Comment.IsVisible}">
+            <TextBlock Text="コメント" Classes="field-label"/>
+            <TextBox Text="{Binding Comment, Mode=TwoWay}"
+                     Classes="editable-field"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="{DynamicResource CommentFieldMinHeight}"/>
+        </StackPanel>
+
+        <!-- 独自タグ (Vorbis Comment) -->
+        <Grid ColumnDefinitions="*,Auto" Margin="{DynamicResource SectionMargin}">
+            <TextBlock Grid.Column="0"
+                       Text="独自タグ (Vorbis Comment)"
+                       Foreground="{DynamicResource SectionHeaderColor}"
+                       FontSize="{DynamicResource SectionHeaderFontSize}"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+            <Button Grid.Column="1"
+                    Content="{DynamicResource ManageCustomTagsButtonText}"
+                    Command="{Binding #Root.((vm:MainWindowViewModel)DataContext).OpenCustomTagManagerCommand}"
+                    ToolTip.Tip="{DynamicResource ManageCustomTagsToolTip}"
+                    Padding="{DynamicResource CompactButtonPadding}"
+                    MinHeight="{DynamicResource CompactButtonMinHeight}"
+                    FontSize="{DynamicResource LabelFontSize}"/>
+        </Grid>
+
+        <TextBlock Text="{DynamicResource NoVisibleDefinedCustomTagsPlaceholderText}"
+                   IsVisible="{Binding !#Root.((vm:MainWindowViewModel)DataContext).CustomTagCatalog.HasVisibleDefinitions}"
+                   Foreground="{DynamicResource SecondaryTextColor}"
+                   FontSize="{DynamicResource LabelFontSize}"
+                   TextWrapping="Wrap"/>
+
+        <!-- 定義済み独自タグ一覧（全トラック共通の入力欄） -->
+        <ItemsControl ItemsSource="{Binding DefinedCustomTags}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CustomTagFieldViewModel">
+                    <StackPanel IsVisible="{Binding Definition.IsVisible}">
+                        <Grid ColumnDefinitions="*,Auto"
+                              Margin="{DynamicResource FieldLabelMargin}">
+                            <StackPanel Grid.Column="0"
+                                        Orientation="Horizontal"
+                                        Spacing="{DynamicResource SmallItemSpacing}">
+                                <TextBlock Text="{Binding Definition.DisplayLabel}"
+                                           Foreground="{DynamicResource SecondaryTextColor}"
+                                           FontSize="{DynamicResource LabelFontSize}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Definition.Key, StringFormat='({0})'}"
+                                           IsVisible="{Binding Definition.HasCustomLabel}"
+                                           Foreground="{DynamicResource SecondaryTextColor}"
+                                           FontSize="{DynamicResource SmallLabelFontSize}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding MultiValueBadgeText}"
+                                       IsVisible="{Binding HasMultipleValues}"
+                                       Foreground="{DynamicResource SectionHeaderColor}"
+                                       FontSize="{DynamicResource SmallLabelFontSize}"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBox Text="{Binding Value, Mode=TwoWay}"
+                                 PlaceholderText="{DynamicResource CustomTagValuePlaceholder}"
+                                 Classes="editable-field"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- 未登録の独自タグ一覧（このトラックのみ存在する未定義キー） -->
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.UnregisteredCustomTags.IsVisible}">
+            <StackPanel IsVisible="{Binding HasUnregisteredCustomTags}">
+                <TextBlock Text="{DynamicResource UnregisteredCustomTagsHeaderText}"
+                           Foreground="{DynamicResource SecondaryTextColor}"
+                           FontSize="{DynamicResource LabelFontSize}"
+                           FontWeight="SemiBold"
+                           Margin="{DynamicResource SubSectionMargin}"/>
+
+                <ItemsControl ItemsSource="{Binding UnregisteredCustomTags}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CustomTagItemViewModel">
+                            <Border Background="{DynamicResource CardBackgroundColor}"
+                                    BorderBrush="{DynamicResource MainWindowBorderColor}"
+                                    BorderThickness="{DynamicResource ThinBorderThickness}"
+                                    CornerRadius="{DynamicResource DefaultCornerRadius}"
+                                    Padding="{DynamicResource CustomTagCardPadding}"
+                                    Margin="{DynamicResource CustomTagCardMargin}">
+                                <StackPanel Spacing="{DynamicResource SmallItemSpacing}">
+                                    <Grid ColumnDefinitions="*,Auto,Auto"
+                                          ColumnSpacing="{DynamicResource SmallItemSpacing}">
+                                        <TextBox Grid.Column="0"
+                                                 Text="{Binding Key, Mode=OneWay}"
+                                                 Classes="readonly-field"
+                                                 Classes.error="{Binding HasKeyError}"/>
+                                        <Button Grid.Column="1"
+                                                Content="{DynamicResource RegisterCustomTagDefinitionButtonText}"
+                                                Command="{Binding RegisterDefinitionCommand}"
+                                                ToolTip.Tip="{DynamicResource RegisterCustomTagDefinitionToolTip}"
+                                                MinHeight="{DynamicResource CompactButtonMinHeight}"
+                                                Padding="{DynamicResource CompactButtonPadding}"
+                                                FontSize="{DynamicResource LabelFontSize}"/>
+                                        <Button Grid.Column="2"
+                                                Content="{DynamicResource RemoveCustomTagButtonText}"
+                                                Command="{Binding RemoveCommand}"
+                                                ToolTip.Tip="{DynamicResource RemoveCustomTagToolTip}"
+                                                Width="{DynamicResource RemoveTagButtonWidth}"
+                                                Padding="{DynamicResource CompactButtonPadding}"
+                                                HorizontalContentAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding KeyValidationError}"
+                                               IsVisible="{Binding HasKeyError}"
+                                               Foreground="{DynamicResource ErrorTextColor}"
+                                               FontSize="{DynamicResource LabelFontSize}"
+                                               TextWrapping="Wrap"/>
+                                    <TextBox Text="{Binding Value, Mode=TwoWay}"
+                                             PlaceholderText="{DynamicResource CustomTagValuePlaceholder}"
+                                             Classes="editable-field"
+                                             TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ファイル・音声情報 -->
+        <TextBlock Text="ファイル・音声情報"
+                   Classes="section-header"
+                   IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.HasVisibleFileInfo}"/>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.FileName.IsVisible}">
+            <TextBlock Text="ファイル名" Classes="field-label"/>
+            <TextBox Text="{Binding FileName, Mode=OneWay}"
+                     Classes="readonly-field"
+                     Classes.error="{Binding HasFileNameError}"/>
+            <TextBlock Text="{Binding FileNameValidationError}"
+                       IsVisible="{Binding HasFileNameError}"
+                       Foreground="{DynamicResource ErrorTextColor}"
+                       FontSize="{DynamicResource LabelFontSize}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.FilePath.IsVisible}">
+            <TextBlock Text="フルパス" Classes="field-label"/>
+            <TextBox Text="{Binding FilePath, Mode=OneWay}"
+                     Classes="readonly-field"
+                     TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,*"
+              ColumnSpacing="{DynamicResource DetailItemSpacing}"
+              IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.IsDurationOrFileSizeVisible}">
+            <StackPanel Grid.Column="0"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.Duration.IsVisible}">
+                <TextBlock Text="再生時間" Classes="field-label"/>
+                <TextBox Text="{Binding DurationDisplay, Mode=OneWay}" Classes="readonly-field"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1"
+                        IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.FileSize.IsVisible}">
+                <TextBlock Text="ファイルサイズ" Classes="field-label"/>
+                <TextBox Text="{Binding FileSizeDisplay, Mode=OneWay}" Classes="readonly-field"/>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel IsVisible="{Binding #Root.((vm:MainWindowViewModel)DataContext).DetailPane.AudioFormat.IsVisible}">
+            <TextBlock Text="音声フォーマット" Classes="field-label"/>
+            <TextBox Text="{Binding AudioSpecDisplay, Mode=OneWay}" Classes="readonly-field"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

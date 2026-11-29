@@ -25,47 +25,7 @@
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
     </Window.KeyBindings>
 
-    <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="../Resources/MainWindowResources.axaml"/>
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </Window.Resources>
-
     <Window.Styles>
-        <Style Selector="Button.dialog-primary">
-            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonBackgroundColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
-            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-        <Style Selector="Button.dialog-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonHoverBackgroundColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
-        </Style>
-        <Style Selector="Button.dialog-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource PrimarySaveButtonPressedBackgroundColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PrimarySaveButtonBorderColor}"/>
-        </Style>
-
-        <Style Selector="TextBox.editable-field">
-            <Setter Property="Background" Value="{DynamicResource EditableFieldBackgroundColor}"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource EditableFieldBorderColor}"/>
-            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
-            <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
-        </Style>
-
-        <Style Selector="Border.dialog-card">
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource MainWindowBorderColor}"/>
-            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
-            <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
-            <Setter Property="Padding" Value="{DynamicResource ReplayGainCardPadding}"/>
-        </Style>
-
         <Style Selector="Border.ffmpeg-status-badge">
             <Setter Property="Background" Value="{DynamicResource ReplayGainErrorBadgeBackgroundColor}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderColor}"/>

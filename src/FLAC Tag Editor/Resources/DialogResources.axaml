@@ -1,0 +1,159 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Common Dialog Layout & Buttons -->
+    <x:Double x:Key="UnsavedDialogWidth">460</x:Double>
+    <x:Double x:Key="UnsavedDialogSectionSpacing">12</x:Double>
+    <x:Double x:Key="UnsavedDialogLineHeight">20</x:Double>
+    <Thickness x:Key="UnsavedDialogPadding">20</Thickness>
+    <Thickness x:Key="UnsavedDialogButtonsMargin">0,8,0,0</Thickness>
+    <Thickness x:Key="UnsavedDialogButtonPadding">14,6</Thickness>
+    <Thickness x:Key="ReplayGainCardPadding">10,8</Thickness>
+
+    <x:String x:Key="DialogOkButtonText">OK</x:String>
+    <x:String x:Key="DialogCancelButtonText">キャンセル</x:String>
+
+    <!-- CustomTagManagerDialog Sizes & Spacings -->
+    <x:Double x:Key="CustomTagManagerDialogWidth">680</x:Double>
+    <x:Double x:Key="CustomTagManagerDialogHeight">480</x:Double>
+    <x:Double x:Key="CustomTagManagerDialogMinWidth">580</x:Double>
+    <x:Double x:Key="CustomTagManagerDialogMinHeight">340</x:Double>
+    <x:Double x:Key="CustomTagManagerVisibleColWidth">48</x:Double>
+    <x:Double x:Key="CustomTagManagerSearchableColWidth">48</x:Double>
+    <x:Double x:Key="CustomTagManagerOrderHeaderWidth">90</x:Double>
+    <x:Double x:Key="CustomTagManagerActionButtonWidth">26</x:Double>
+    <Thickness x:Key="CustomTagManagerDescriptionMargin">0,0,0,12</Thickness>
+    <Thickness x:Key="CustomTagManagerRowPadding">8,6</Thickness>
+    <Thickness x:Key="CustomTagManagerRowMargin">0,0,0,6</Thickness>
+    <Thickness x:Key="CustomTagManagerHeaderMargin">8,0,8,4</Thickness>
+    <Thickness x:Key="CustomTagManagerErrorMargin">112,0,0,0</Thickness>
+    <Thickness x:Key="CustomTagManagerAddBarMargin">0,10,0,0</Thickness>
+
+    <!-- CustomTagManagerDialog UI Labels -->
+    <x:String x:Key="CustomTagManagerCleanupToolTip">OK 確定時に、現在の定義一覧に含まれない削除済み独自タグの列設定（表示状態・並び順・幅）を settings.toml から削除します</x:String>
+    <x:String x:Key="CustomTagManagerDialogTitle">独自タグ定義の管理</x:String>
+    <x:String x:Key="CustomTagManagerDescriptionText">全トラック共通で編集可能にする独自タグ（Vorbis Comment）を定義します。ラベルを設定するとアプリ内の表示名として使用されます（未設定時はキー名を表示）。</x:String>
+    <x:String x:Key="CustomTagManagerNoteText">※ 定義を削除または非表示にしても、FLACファイル内の既存の値は消えません（削除した定義のタグは「未登録の独自タグ」として表示されます）。</x:String>
+    <x:String x:Key="CustomTagManagerColVisibleText">表示</x:String>
+    <x:String x:Key="CustomTagManagerColSearchableText">検索</x:String>
+    <x:String x:Key="CustomTagManagerSearchableToolTip">チェックを外すと、検索・置換の「すべて」「独自タグ (すべて)」対象から除外されます（個別キー明示選択時は検索対象）</x:String>
+    <x:String x:Key="CustomTagManagerColKeyText">キー (Vorbis Comment 名)</x:String>
+    <x:String x:Key="CustomTagManagerColLabelText">ラベル (表示名・任意)</x:String>
+    <x:String x:Key="CustomTagManagerColOrderText">順序 / 削除</x:String>
+    <x:String x:Key="CustomTagManagerEmptyText">独自タグ定義はまだ登録されていません。「+ 定義を追加」から追加してください。</x:String>
+    <x:String x:Key="CustomTagManagerAddButtonText">+ 定義を追加</x:String>
+    <x:String x:Key="CustomTagManagerMoveUpButtonText">↑</x:String>
+    <x:String x:Key="CustomTagManagerMoveDownButtonText">↓</x:String>
+    <x:String x:Key="CustomTagManagerMoveUpToolTip">表示順を上へ移動</x:String>
+    <x:String x:Key="CustomTagManagerMoveDownToolTip">表示順を下へ移動</x:String>
+    <x:String x:Key="CustomTagManagerRemoveToolTip">この独自タグ定義を削除</x:String>
+
+    <!-- ReplayGainDialog Sizes & Column Widths -->
+    <x:Double x:Key="ReplayGainDialogWidth">780</x:Double>
+    <x:Double x:Key="ReplayGainDialogHeight">600</x:Double>
+    <x:Double x:Key="ReplayGainDialogMinWidth">640</x:Double>
+    <x:Double x:Key="ReplayGainDialogMinHeight">460</x:Double>
+    <x:Double x:Key="ReplayGainSectionSpacing">10</x:Double>
+    <x:Double x:Key="ReplayGainOptionColumnSpacing">16</x:Double>
+    <x:Double x:Key="ReplayGainProgressBarHeight">8</x:Double>
+    <DataGridLength x:Key="ReplayGainColTrackWidth">170</DataGridLength>
+    <DataGridLength x:Key="ReplayGainColAlbumGroupWidth">150</DataGridLength>
+    <DataGridLength x:Key="ReplayGainColGainWidth">92</DataGridLength>
+    <DataGridLength x:Key="ReplayGainColPeakWidth">86</DataGridLength>
+    <DataGridLength x:Key="ReplayGainColStatusWidth">*</DataGridLength>
+
+    <!-- ReplayGainDialog UI Labels -->
+    <x:String x:Key="ReplayGainDialogTitle">ReplayGain の計算 (FFmpeg)</x:String>
+    <x:String x:Key="ReplayGainFfmpegSectionTitle">FFmpeg</x:String>
+    <x:String x:Key="ReplayGainFfmpegPathPlaceholder">空欄で自動検出（アプリフォルダ / PATH）または ffmpeg.exe のフルパスを指定</x:String>
+    <x:String x:Key="ReplayGainBrowseFfmpegButtonText">参照...</x:String>
+    <x:String x:Key="ReplayGainBrowseFfmpegToolTip">ffmpeg.exe をファイル選択ダイアログから指定（settings.toml に保存）</x:String>
+    <x:String x:Key="ReplayGainAutoDetectFfmpegButtonText">自動検出</x:String>
+    <x:String x:Key="ReplayGainAutoDetectFfmpegToolTip">カスタムパスをクリアし、アプリフォルダまたは環境変数 PATH から自動検出</x:String>
+    <x:String x:Key="ReplayGainValidateFfmpegButtonText">確認</x:String>
+    <x:String x:Key="ReplayGainValidateFfmpegToolTip">現在の FFmpeg パスを検証して settings.toml に保存</x:String>
+    <x:String x:Key="ReplayGainTargetSectionTitle">計算対象</x:String>
+    <x:String x:Key="ReplayGainModeSectionTitle">計算モード</x:String>
+    <x:String x:Key="ReplayGainModeTrackAndAlbumText">トラック + アルバム</x:String>
+    <x:String x:Key="ReplayGainModeTrackOnlyText">トラックのみ</x:String>
+    <x:String x:Key="ReplayGainAlbumGroupingLabelText">アルバムのグルーピング基準</x:String>
+    <x:String x:Key="ReplayGainStartButtonText">計算開始</x:String>
+    <x:String x:Key="ReplayGainCancelCalculationButtonText">キャンセル</x:String>
+    <x:String x:Key="ReplayGainResultsHeaderText">計算結果プレビュー</x:String>
+    <x:String x:Key="ReplayGainResultsEmptyText">「計算開始」を実行すると、各トラックの Track / Album Gain および Peak の算出結果がここに表示されます。</x:String>
+    <x:String x:Key="ReplayGainColTrackHeader">トラック</x:String>
+    <x:String x:Key="ReplayGainColAlbumGroupHeader">アルバムグループ</x:String>
+    <x:String x:Key="ReplayGainColTrackGainHeader">Track Gain</x:String>
+    <x:String x:Key="ReplayGainColTrackPeakHeader">Track Peak</x:String>
+    <x:String x:Key="ReplayGainColAlbumGainHeader">Album Gain</x:String>
+    <x:String x:Key="ReplayGainColAlbumPeakHeader">Album Peak</x:String>
+    <x:String x:Key="ReplayGainColStatusHeader">状態</x:String>
+    <x:String x:Key="ReplayGainAutoSaveCheckBoxText">適用後に FLAC ファイルへ即時保存する</x:String>
+    <x:String x:Key="ReplayGainAutoSaveToolTip">チェックを外すと未保存変更としてタグに反映されます（確認後に Ctrl+S 等で保存可能）。チェック時は適用直後に自動保存します。</x:String>
+    <x:String x:Key="ReplayGainClearTargetTagsToolTip">計算対象に選択されているトラックの ReplayGain 関連タグ（REPLAYGAIN_*）をすべてクリアします</x:String>
+    <x:String x:Key="ReplayGainCloseButtonText">閉じる</x:String>
+
+    <!-- FilenameFormatDialog Sizes & Column Widths -->
+    <x:Double x:Key="FilenameFormatDialogWidth">860</x:Double>
+    <x:Double x:Key="FilenameFormatDialogHeight">660</x:Double>
+    <x:Double x:Key="FilenameFormatDialogMinWidth">700</x:Double>
+    <x:Double x:Key="FilenameFormatDialogMinHeight">520</x:Double>
+    <x:Double x:Key="FilenameFormatPresetComboMinWidth">220</x:Double>
+    <x:Double x:Key="FilenameFormatPresetNameMinWidth">160</x:Double>
+    <x:Double x:Key="FilenameFormatSegmentsMaxHeight">136</x:Double>
+    <x:Double x:Key="FilenameFormatSegmentsMinHeight">44</x:Double>
+    <x:Double x:Key="FilenameFormatLiteralEditMinWidth">48</x:Double>
+    <x:Double x:Key="FilenameFormatLiteralAddWidth">110</x:Double>
+    <x:Double x:Key="FilenameFormatTagComboWidth">185</x:Double>
+    <x:Double x:Key="FilenameFormatZeroPadComboWidth">96</x:Double>
+    <x:Double x:Key="FilenameFormatChipButtonSize">22</x:Double>
+    <Thickness x:Key="FilenameFormatChipPadding">6,3</Thickness>
+    <Thickness x:Key="FilenameFormatChipMargin">0,0,6,6</Thickness>
+    <Thickness x:Key="FilenameFormatTokenBadgePadding">6,2</Thickness>
+    <Thickness x:Key="FilenameFormatLiteralBoxPadding">6,2</Thickness>
+    <DataGridLength x:Key="FilenameFormatColBeforeWidth">260</DataGridLength>
+    <DataGridLength x:Key="FilenameFormatColAfterWidth">280</DataGridLength>
+    <DataGridLength x:Key="FilenameFormatColStatusWidth">*</DataGridLength>
+
+    <!-- FilenameFormatDialog UI Labels -->
+    <x:String x:Key="FilenameFormatDialogTitle">タグからファイル名を一括置換</x:String>
+    <x:String x:Key="FilenameFormatPresetSectionTitle">書式プリセット</x:String>
+    <x:String x:Key="FilenameFormatPresetModifiedBadgeText">● 未保存の編集あり</x:String>
+    <x:String x:Key="FilenameFormatPresetNamePlaceholder">プリセット名を入力...</x:String>
+    <x:String x:Key="FilenameFormatSaveNewPresetButtonText">新規保存</x:String>
+    <x:String x:Key="FilenameFormatSaveNewPresetToolTip">現在の書式構成を入力した名前で新しいプリセットとして保存します（filename_formats.toml）</x:String>
+    <x:String x:Key="FilenameFormatUpdatePresetButtonText">上書き保存</x:String>
+    <x:String x:Key="FilenameFormatUpdatePresetToolTip">現在選択中のプリセットを現在の書式構成・名前で更新します（filename_formats.toml）</x:String>
+    <x:String x:Key="FilenameFormatDeletePresetButtonText">削除</x:String>
+    <x:String x:Key="FilenameFormatDeletePresetToolTip">現在選択中のプリセットを削除します（最低 1 件は保持されます）</x:String>
+    <x:String x:Key="FilenameFormatBuilderSectionTitle">書式構成</x:String>
+    <x:String x:Key="FilenameFormatClearSegmentsButtonText">すべてクリア</x:String>
+    <x:String x:Key="FilenameFormatClearSegmentsToolTip">現在の書式セグメントをすべて削除します</x:String>
+    <x:String x:Key="FilenameFormatEmptySegmentsHintText">下の追加バーから「標準タグ」「独自タグ」「文字列」を追加してファイル名の書式を組み立ててください</x:String>
+    <x:String x:Key="FilenameFormatAutoExtensionBadgeText">.flac（自動付与）</x:String>
+    <x:String x:Key="FilenameFormatAutoExtensionToolTip">.flac 拡張子は常に末尾へ自動付与されます</x:String>
+    <x:String x:Key="FilenameFormatMoveLeftButtonText">◀</x:String>
+    <x:String x:Key="FilenameFormatMoveRightButtonText">▶</x:String>
+    <x:String x:Key="FilenameFormatMoveLeftToolTip">この要素を前へ移動</x:String>
+    <x:String x:Key="FilenameFormatMoveRightToolTip">この要素を後ろへ移動</x:String>
+    <x:String x:Key="FilenameFormatRemoveSegmentToolTip">この要素を書式から削除</x:String>
+    <x:String x:Key="FilenameFormatLiteralPlaceholder">文字列</x:String>
+    <x:String x:Key="FilenameFormatAddStandardTagButtonText">+ 標準タグ</x:String>
+    <x:String x:Key="FilenameFormatAddStandardTagToolTip">選択した標準タグを書式の末尾へ追加します</x:String>
+    <x:String x:Key="FilenameFormatAddCustomTagButtonText">+ 独自タグ</x:String>
+    <x:String x:Key="FilenameFormatAddCustomTagToolTip">選択した独自タグ（custom_tags.toml 登録済み）を書式の末尾へ追加します</x:String>
+    <x:String x:Key="FilenameFormatNoCustomTagPlaceholderText">（登録済みの独自タグ定義なし）</x:String>
+    <x:String x:Key="FilenameFormatNewLiteralPlaceholder">区切り文字等</x:String>
+    <x:String x:Key="FilenameFormatAddLiteralButtonText">+ 文字列</x:String>
+    <x:String x:Key="FilenameFormatAddLiteralToolTip">入力した任意の文字列を書式の末尾へ追加します</x:String>
+    <x:String x:Key="FilenameFormatTargetSectionTitle">置換対象</x:String>
+    <x:String x:Key="FilenameFormatInvalidCharSectionTitle">ファイル名禁止文字（/ \ : * ? &quot; &lt; &gt; |）の扱い</x:String>
+    <x:String x:Key="FilenameFormatInvalidCharComboToolTip">タグ値や文字列にファイル名で使用できない文字が含まれる場合の自動変換方法を選択します</x:String>
+    <x:String x:Key="FilenameFormatPreviewHeaderText">変更プレビュー</x:String>
+    <x:String x:Key="FilenameFormatPreviewEmptyText">書式セグメントを追加すると、変更前→変更後のファイル名プレビューがここに表示されます。</x:String>
+    <x:String x:Key="FilenameFormatColBeforeHeader">変更前ファイル名</x:String>
+    <x:String x:Key="FilenameFormatColAfterHeader">変更後ファイル名</x:String>
+    <x:String x:Key="FilenameFormatColStatusHeader">状態</x:String>
+    <x:String x:Key="FilenameFormatUncommittedHintText">※ 適用時は未保存変更として反映されます（確認後に「保存」または Ctrl+S で確定）</x:String>
+
+</ResourceDictionary>
