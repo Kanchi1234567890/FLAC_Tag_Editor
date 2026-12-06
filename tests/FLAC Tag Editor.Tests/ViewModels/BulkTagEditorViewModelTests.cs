@@ -568,7 +568,8 @@ public sealed class BulkTagEditorViewModelTests
             textSearchReplaceService: new TextSearchReplaceService(),
             appSettingsService: new FakeAppSettingsService(),
             customTagDefinitionService: new FakeCustomTagDefinitionService(),
-            audioPlayerService: audioPlayerService);
+            audioPlayerService: audioPlayerService,
+            mediaPathClassifierService: new MediaPathClassifierService());
 
         await viewModel.OpenFolderCommand.ExecuteAsync(null);
         return new TestHarness(viewModel, audioPlayerService);

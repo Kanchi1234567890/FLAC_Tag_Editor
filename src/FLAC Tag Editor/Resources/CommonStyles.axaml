@@ -66,6 +66,21 @@
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
     </Style>
 
+    <!-- FFmpeg 検出ステータスバッジ（ReplayGain・FLAC変換ダイアログ共通） -->
+    <Style Selector="Border.ffmpeg-status-badge">
+        <Setter Property="Background" Value="{DynamicResource ReplayGainErrorBadgeBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+        <Setter Property="Padding" Value="{DynamicResource PlayerStatusBadgePadding}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.ffmpeg-status-badge.available">
+        <Setter Property="Background" Value="{DynamicResource ReplayGainReadyBadgeBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PreviewReadyTextColor}"/>
+    </Style>
+
     <!-- アクションバー共通ボタン寸法（下部アクションバー・右ペイン一括編集バナー共用） -->
     <Style Selector="Button.action-bar-button">
         <Setter Property="MinHeight" Value="{DynamicResource ActionBarButtonMinHeight}"/>

@@ -134,7 +134,7 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanOpen))]
     private async Task DropTracksAsync(IReadOnlyList<string>? droppedPaths)
     {
-        if (_flacTagService is null || IsBusy)
+        if (_flacTagService is null || _mediaPathClassifierService is null || IsBusy)
         {
             return;
         }
@@ -166,33 +166,11 @@ public partial class MainWindowViewModel
             if (classification.HasFlacFiles)
             {
                 hadFlacFiles = true;
-                var existingPaths = new HashSet<string>(
-                    Tracks.Select(t => NormalizeFilePath(t.FilePath)),
-                    StringComparer.OrdinalIgnoreCase);
-
-                var pathsToLoad = new List<string>(classification.FlacFilePaths.Count);
-                var preFilteredDuplicateCount = 0;
-
-                foreach (var flacPath in classification.FlacFilePaths)
-                {
-                    var normalized = NormalizeFilePath(flacPath);
-                    if (existingPaths.Contains(normalized))
-                    {
-                        preFilteredDuplicateCount++;
-                    }
-                    else
-                    {
-                        pathsToLoad.Add(flacPath);
-                    }
-                }
-
-                StatusMessage = AppendLoadingStatusMessage;
-                var loadResult = pathsToLoad.Count > 0
-                    ? await _flacTagService.LoadTracksFromFilesAsync(pathsToLoad, cancellationToken)
-                    : new TrackLoadResult();
-
                 var sourceLabel = BuildDropSourceLabel(classification.ValidSourcePaths, classification.FlacFilePaths);
-                AppendTracks(loadResult, sourceLabel, preFilteredDuplicateCount);
+                await LoadAndAppendNewFlacFilesAsync(
+                    classification.FlacFilePaths,
+                    sourceLabel,
+                    cancellationToken);
             }
             else if (!classification.HasConvertibleMedia)
             {
@@ -593,6 +571,47 @@ public partial class MainWindowViewModel
         {
             IsLoading = false;
         }
+    }
+
+    /// <summary>
+    /// 既存のトラック一覧と重複するパスを事前除外した上で FLAC ファイルを読み込み、一覧末尾へ追加する。
+    /// </summary>
+    private async Task LoadAndAppendNewFlacFilesAsync(
+        IReadOnlyList<string> flacPaths,
+        string sourceLabel,
+        CancellationToken cancellationToken)
+    {
+        if (_flacTagService is null)
+        {
+            return;
+        }
+
+        var existingPaths = new HashSet<string>(
+            Tracks.Select(t => NormalizeFilePath(t.FilePath)),
+            StringComparer.OrdinalIgnoreCase);
+
+        var pathsToLoad = new List<string>(flacPaths.Count);
+        var preFilteredDuplicateCount = 0;
+
+        foreach (var flacPath in flacPaths)
+        {
+            var normalized = NormalizeFilePath(flacPath);
+            if (existingPaths.Contains(normalized))
+            {
+                preFilteredDuplicateCount++;
+            }
+            else
+            {
+                pathsToLoad.Add(flacPath);
+            }
+        }
+
+        StatusMessage = AppendLoadingStatusMessage;
+        var loadResult = pathsToLoad.Count > 0
+            ? await _flacTagService.LoadTracksFromFilesAsync(pathsToLoad, cancellationToken)
+            : new TrackLoadResult();
+
+        AppendTracks(loadResult, sourceLabel, preFilteredDuplicateCount);
     }
 
     /// <summary>

@@ -423,7 +423,6 @@
                 <Border Grid.Row="3"
                         Classes="track-list-drop-target"
                         Background="{DynamicResource MainWindowBackgroundColor}"
-                        DragDrop.AllowDrop="True"
                         views:TrackListDropBehavior.DropCommand="{Binding DropTracksCommand}">
                     <Grid>
                     <DataGrid x:Name="TracksDataGrid"

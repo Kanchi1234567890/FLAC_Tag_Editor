@@ -248,7 +248,8 @@ public sealed class FilenameFormatDialogViewModelTests
             textSearchReplaceService: new TextSearchReplaceService(),
             appSettingsService: new StubAppSettingsService(),
             customTagDefinitionService: new StubCustomTagDefinitionService(),
-            audioPlayerService: audioPlayer);
+            audioPlayerService: audioPlayer,
+            mediaPathClassifierService: new MediaPathClassifierService());
 
         await mainVm.OpenFolderCommand.ExecuteAsync(null);
 

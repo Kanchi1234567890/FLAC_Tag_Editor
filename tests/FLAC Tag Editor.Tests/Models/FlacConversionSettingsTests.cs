@@ -30,6 +30,33 @@ public sealed class FlacConversionSettingsTests
         Assert.True(defaults.AutoAppendToTrackList);
     }
 
+    [Theory]
+    [InlineData("99")]
+    [InlineData("-1")]
+    [InlineData("UnknownOption")]
+    [InlineData("")]
+    public void GetParsedModes_WhenUndefinedNumericOrInvalidString_FallsBackToSafeDefaults(string invalidValue)
+    {
+        var settings = new FlacConversionSettings
+        {
+            BitDepthMode = invalidValue,
+            SampleRateMode = invalidValue,
+            OutputDirectoryMode = invalidValue,
+            ConflictMode = invalidValue,
+            ReplayGainMode = invalidValue,
+            ReplayGainAlbumGrouping = invalidValue,
+            SourceDeletionMode = invalidValue
+        };
+
+        Assert.Equal(FlacConversionBitDepthMode.Auto, settings.GetParsedBitDepthMode());
+        Assert.Equal(FlacConversionSampleRateMode.Original, settings.GetParsedSampleRateMode());
+        Assert.Equal(FlacConversionOutputDirectoryMode.SameAsSource, settings.GetParsedOutputDirectoryMode());
+        Assert.Equal(FlacConversionConflictMode.Skip, settings.GetParsedConflictMode());
+        Assert.Equal(ReplayGainCalculationMode.TrackAndAlbum, settings.GetParsedReplayGainMode());
+        Assert.Equal(ReplayGainAlbumGroupingMode.ByAlbumTag, settings.GetParsedReplayGainAlbumGrouping());
+        Assert.Equal(FlacSourceDeletionMode.RecycleBin, settings.GetParsedSourceDeletionMode());
+    }
+
     [Fact]
     public async Task AppSettingsService_RoundTripsFlacConversionSettings_AndNeverPersistsDeleteToggle()
     {

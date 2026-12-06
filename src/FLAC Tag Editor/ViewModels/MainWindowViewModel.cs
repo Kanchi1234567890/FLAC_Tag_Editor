@@ -8,7 +8,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FLAC_Tag_Editor.Models;
-using FLAC_Tag_Editor.Services.Implementations;
 using FLAC_Tag_Editor.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,7 +21,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     private const string CloseWhileSavingMessage = "保存処理の完了後にウィンドウを閉じてください";
 
     private readonly IFlacTagService? _flacTagService;
-    private readonly IMediaPathClassifierService _mediaPathClassifierService;
+    private readonly IMediaPathClassifierService? _mediaPathClassifierService;
     private readonly IFileDialogService? _fileDialogService;
     private readonly IDialogService? _dialogService;
     private readonly IArtworkService? _artworkService;
@@ -95,7 +94,6 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
     /// </summary>
     public MainWindowViewModel()
     {
-        _mediaPathClassifierService = new MediaPathClassifierService();
         _textSearchReplaceService = new DesignTimeTextSearchReplaceService();
         WindowLayout = new MainWindowLayoutViewModel();
         ColumnSettings = new TrackGridColumnSettingsViewModel();
@@ -171,10 +169,10 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         IAppSettingsService appSettingsService,
         ICustomTagDefinitionService customTagDefinitionService,
         IAudioPlayerService audioPlayerService,
-        IMediaPathClassifierService? mediaPathClassifierService = null)
+        IMediaPathClassifierService mediaPathClassifierService)
     {
         _flacTagService = flacTagService ?? throw new ArgumentNullException(nameof(flacTagService));
-        _mediaPathClassifierService = mediaPathClassifierService ?? new MediaPathClassifierService();
+        _mediaPathClassifierService = mediaPathClassifierService ?? throw new ArgumentNullException(nameof(mediaPathClassifierService));
         _fileDialogService = fileDialogService ?? throw new ArgumentNullException(nameof(fileDialogService));
         _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
         _artworkService = artworkService ?? throw new ArgumentNullException(nameof(artworkService));

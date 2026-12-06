@@ -232,7 +232,8 @@ public sealed class MainWindowTsvPasteTests
             appSettingsService: settingsService,
             customTagDefinitionService: new FakeCustomTagDefinitionService(
                 [new CustomTagDefinition("LABEL", "レーベル", IsVisible: true)]),
-            audioPlayerService: audioPlayerService);
+            audioPlayerService: audioPlayerService,
+            mediaPathClassifierService: new MediaPathClassifierService());
 
         await viewModel.OpenFolderCommand.ExecuteAsync(null);
         return new TestHarness(viewModel, audioPlayerService);

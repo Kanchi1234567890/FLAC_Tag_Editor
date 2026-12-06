@@ -128,39 +128,25 @@ public sealed class FlacConversionSettings
     }
 
     public FlacConversionBitDepthMode GetParsedBitDepthMode() =>
-        Enum.TryParse<FlacConversionBitDepthMode>(BitDepthMode, ignoreCase: true, out var parsed)
-            ? parsed
-            : FlacConversionBitDepthMode.Auto;
+        ParseEnumOrDefault(BitDepthMode, FlacConversionBitDepthMode.Auto);
 
     public FlacConversionSampleRateMode GetParsedSampleRateMode() =>
-        Enum.TryParse<FlacConversionSampleRateMode>(SampleRateMode, ignoreCase: true, out var parsed)
-            ? parsed
-            : FlacConversionSampleRateMode.Original;
+        ParseEnumOrDefault(SampleRateMode, FlacConversionSampleRateMode.Original);
 
     public FlacConversionOutputDirectoryMode GetParsedOutputDirectoryMode() =>
-        Enum.TryParse<FlacConversionOutputDirectoryMode>(OutputDirectoryMode, ignoreCase: true, out var parsed)
-            ? parsed
-            : FlacConversionOutputDirectoryMode.SameAsSource;
+        ParseEnumOrDefault(OutputDirectoryMode, FlacConversionOutputDirectoryMode.SameAsSource);
 
     public FlacConversionConflictMode GetParsedConflictMode() =>
-        Enum.TryParse<FlacConversionConflictMode>(ConflictMode, ignoreCase: true, out var parsed)
-            ? parsed
-            : FlacConversionConflictMode.Skip;
+        ParseEnumOrDefault(ConflictMode, FlacConversionConflictMode.Skip);
 
     public ReplayGainCalculationMode GetParsedReplayGainMode() =>
-        Enum.TryParse<ReplayGainCalculationMode>(ReplayGainMode, ignoreCase: true, out var parsed)
-            ? parsed
-            : ReplayGainCalculationMode.TrackAndAlbum;
+        ParseEnumOrDefault(ReplayGainMode, ReplayGainCalculationMode.TrackAndAlbum);
 
     public ReplayGainAlbumGroupingMode GetParsedReplayGainAlbumGrouping() =>
-        Enum.TryParse<ReplayGainAlbumGroupingMode>(ReplayGainAlbumGrouping, ignoreCase: true, out var parsed)
-            ? parsed
-            : ReplayGainAlbumGroupingMode.ByAlbumTag;
+        ParseEnumOrDefault(ReplayGainAlbumGrouping, ReplayGainAlbumGroupingMode.ByAlbumTag);
 
     public FlacSourceDeletionMode GetParsedSourceDeletionMode() =>
-        Enum.TryParse<FlacSourceDeletionMode>(SourceDeletionMode, ignoreCase: true, out var parsed)
-            ? parsed
-            : FlacSourceDeletionMode.RecycleBin;
+        ParseEnumOrDefault(SourceDeletionMode, FlacSourceDeletionMode.RecycleBin);
 
     public int GetNormalizedCompressionLevel() =>
         FlacConversionRules.ClampCompressionLevel(CompressionLevel);
@@ -169,6 +155,12 @@ public sealed class FlacConversionSettings
         MaxParallelism <= 0
             ? 0
             : FlacConversionRules.ResolveParallelism(MaxParallelism);
+
+    private static TEnum ParseEnumOrDefault<TEnum>(string? value, TEnum fallback)
+        where TEnum : struct, Enum =>
+        Enum.TryParse<TEnum>(value, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : fallback;
 }
 
 /// <summary>

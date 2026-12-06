@@ -262,22 +262,8 @@ public partial class MainWindowViewModel
             return;
         }
 
-        var initialFfmpegPath = string.Empty;
-        if (_appSettingsService is not null)
-        {
-            try
-            {
-                var loadResult = await _appSettingsService.LoadAsync();
-                initialFfmpegPath = loadResult.Settings.ReplayGain?.FfmpegPath ?? string.Empty;
-            }
-            catch
-            {
-                // 設定読み込みエラー時は自動検出として続行
-            }
-        }
-
         var dialogResult = await _dialogService.ShowFlacConversionAsync(
-            new FlacConversionDialogContext(initialItems, initialFfmpegPath));
+            new FlacConversionDialogContext(initialItems, string.Empty));
 
         if (dialogResult is null)
         {
@@ -293,26 +279,6 @@ public partial class MainWindowViewModel
             && dialogResult.ConvertedFlacPathsToAppend.Count > 0
             && _flacTagService is not null)
         {
-            var existingPaths = new HashSet<string>(
-                Tracks.Select(t => NormalizeFilePath(t.FilePath)),
-                StringComparer.OrdinalIgnoreCase);
-
-            var pathsToLoad = new List<string>(dialogResult.ConvertedFlacPathsToAppend.Count);
-            var preFilteredDuplicateCount = 0;
-
-            foreach (var flacPath in dialogResult.ConvertedFlacPathsToAppend)
-            {
-                var normalized = NormalizeFilePath(flacPath);
-                if (existingPaths.Contains(normalized))
-                {
-                    preFilteredDuplicateCount++;
-                }
-                else
-                {
-                    pathsToLoad.Add(flacPath);
-                }
-            }
-
             _loadCts?.Cancel();
             _loadCts?.Dispose();
             _loadCts = new CancellationTokenSource();
@@ -323,12 +289,11 @@ public partial class MainWindowViewModel
 
             try
             {
-                var loadResult = pathsToLoad.Count > 0
-                    ? await _flacTagService.LoadTracksFromFilesAsync(pathsToLoad, cancellationToken)
-                    : new TrackLoadResult();
-
                 var sourceLabel = BuildFileSelectionSourceLabel(dialogResult.ConvertedFlacPathsToAppend);
-                AppendTracks(loadResult, sourceLabel, preFilteredDuplicateCount);
+                await LoadAndAppendNewFlacFilesAsync(
+                    dialogResult.ConvertedFlacPathsToAppend,
+                    sourceLabel,
+                    cancellationToken);
                 StatusMessage = BuildFlacConversionStatusMessage(dialogResult, StatusMessage);
             }
             catch (OperationCanceledException)
@@ -415,19 +380,7 @@ public partial class MainWindowViewModel
             return;
         }
 
-        var initialFfmpegPath = string.Empty;
-        if (_appSettingsService is not null)
-        {
-            try
-            {
-                var loadResult = await _appSettingsService.LoadAsync();
-                initialFfmpegPath = loadResult.Settings.ReplayGain?.FfmpegPath ?? string.Empty;
-            }
-            catch
-            {
-                // 設定読み込みエラー時は自動検出として続行
-            }
-        }
+        var initialFfmpegPath = await LoadInitialFfmpegPathAsync();
 
         var allInputs = Tracks.Select(t => t.ToReplayGainInput()).ToList();
         var selectedInputs = GetSelectedTracksSnapshot().Select(t => t.ToReplayGainInput()).ToList();
@@ -514,6 +467,25 @@ public partial class MainWindowViewModel
         StatusMessage = changedCount > 0
             ? $"{changedCount} 件のトラックに ReplayGain タグを反映しました（未保存）"
             : "計算結果は既存の ReplayGain タグと同一でした";
+    }
+
+    private async Task<string> LoadInitialFfmpegPathAsync()
+    {
+        if (_appSettingsService is null)
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            var loadResult = await _appSettingsService.LoadAsync();
+            return loadResult.Settings.ReplayGain?.FfmpegPath ?? string.Empty;
+        }
+        catch
+        {
+            // 設定読み込みエラー時は自動検出として続行
+            return string.Empty;
+        }
     }
 
     private async Task ClearReplayGainCoreAsync(IReadOnlyList<TrackItemViewModel> targets, bool autoSave)

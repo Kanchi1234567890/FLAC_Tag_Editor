@@ -97,6 +97,29 @@ public sealed class FlacConversionRulesTests
     }
 
     [Fact]
+    public void CountDistinctSourceRoots_NormalizesCaseAndSeparators_AndIgnoresEmptyOrInvalidRoots()
+    {
+        Assert.Equal(0, FlacConversionRules.CountDistinctSourceRoots([]));
+
+        var itemsWithoutValidRoots = new[]
+        {
+            new ConvertibleMediaItem(@"C:\Music\01.wav", MediaSourceKind.ConvertibleAudio, SourceRootDirectoryPath: null),
+            new ConvertibleMediaItem(@"C:\Music\02.wav", MediaSourceKind.ConvertibleAudio, SourceRootDirectoryPath: "   "),
+            new ConvertibleMediaItem(@"C:\Music\03.wav", MediaSourceKind.ConvertibleAudio, SourceRootDirectoryPath: "C:\0Invalid")
+        };
+        Assert.Equal(0, FlacConversionRules.CountDistinctSourceRoots(itemsWithoutValidRoots));
+
+        var itemsWithDuplicatesAndMultipleRoots = new[]
+        {
+            new ConvertibleMediaItem(@"C:\Music\AlbumA\01.wav", MediaSourceKind.ConvertibleAudio, @"C:\Music\AlbumA"),
+            new ConvertibleMediaItem(@"C:\Music\AlbumA\02.wav", MediaSourceKind.ConvertibleAudio, @"c:\music\albuma\"),
+            new ConvertibleMediaItem(@"D:\Videos\Live\01.mp4", MediaSourceKind.ConvertibleVideo, @"D:\Videos\Live"),
+            new ConvertibleMediaItem(@"C:\Music\Single.wav", MediaSourceKind.ConvertibleAudio, SourceRootDirectoryPath: null)
+        };
+        Assert.Equal(2, FlacConversionRules.CountDistinctSourceRoots(itemsWithDuplicatesAndMultipleRoots));
+    }
+
+    [Fact]
     public void BuildOutputDirectoryPath_SupportsSameAsSourceAndCustomDirectoryWithSubfolderPreservation()
     {
         var item = new ConvertibleMediaItem(
