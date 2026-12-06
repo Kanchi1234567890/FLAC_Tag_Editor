@@ -57,6 +57,12 @@
         <Style Selector="DataGrid#TracksDataGrid DataGridRowGroupHeader /template/ Rectangle#PART_BottomGridLine">
             <Setter Property="Fill" Value="{DynamicResource TrackGridGroupHeaderBorderColor}"/>
         </Style>
+        <Style Selector="Border.track-list-drop-overlay">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Border.track-list-drop-target.drag-over Border.track-list-drop-overlay">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
     </Window.Styles>
 
     <Design.DataContext>
@@ -410,8 +416,13 @@
                               ResizeBehavior="PreviousAndNext"
                               ToolTip.Tip="{DynamicResource SearchPreviewSplitterToolTip}"/>
 
-                <!-- トラック一覧 DataGrid -->
-                <Grid Grid.Row="3">
+                <!-- トラック一覧 DataGrid（ファイル／フォルダ D&D 対応） -->
+                <Border Grid.Row="3"
+                        Classes="track-list-drop-target"
+                        Background="{DynamicResource MainWindowBackgroundColor}"
+                        DragDrop.AllowDrop="True"
+                        views:TrackListDropBehavior.DropCommand="{Binding DropTracksCommand}">
+                    <Grid>
                     <DataGrid x:Name="TracksDataGrid"
                               ItemsSource="{Binding DisplayedTracks}"
                               SelectedItem="{Binding SelectedTrack, Mode=TwoWay}"
@@ -631,11 +642,33 @@
                                IsVisible="{Binding IsFilterEmpty}"
                                Foreground="{DynamicResource SecondaryTextColor}"
                                FontSize="{DynamicResource PlaceholderFontSize}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               TextAlignment="Center"
-                               IsHitTestVisible="False"/>
-                </Grid>
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              TextAlignment="Center"
+                              IsHitTestVisible="False"/>
+
+                    <!-- ファイル／フォルダ D&D ハイライトオーバーレイ -->
+                    <Border Classes="track-list-drop-overlay"
+                            Background="{DynamicResource DropTargetOverlayBackgroundColor}"
+                            BorderBrush="{DynamicResource DropTargetBorderColor}"
+                            BorderThickness="{DynamicResource DropHighlightBorderThickness}"
+                            IsHitTestVisible="False">
+                        <Border Background="{DynamicResource CardBackgroundColor}"
+                                BorderBrush="{DynamicResource DropTargetBorderColor}"
+                                BorderThickness="{DynamicResource ThinBorderThickness}"
+                                CornerRadius="{DynamicResource DefaultCornerRadius}"
+                                Padding="{DynamicResource TrackListDropOverlayBadgePadding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource TrackListDropOverlayText}"
+                                       Foreground="{DynamicResource TextColor}"
+                                       FontSize="{DynamicResource PlaceholderFontSize}"
+                                       FontWeight="SemiBold"
+                                       TextAlignment="Center"/>
+                        </Border>
+                    </Border>
+                    </Grid>
+                </Border>
             </Grid>
 
             <!-- ペイン区切りスプリッター -->

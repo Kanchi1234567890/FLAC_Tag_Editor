@@ -17,6 +17,13 @@ public partial class MainWindowViewModel
     private const string AppendFilesDialogTitle = "追加するFLACファイルを選択";
     private const string SaveWhileBusyMessage = "他の処理の完了後に再度お試しください";
     private const string ClearedTracksStatusMessage = "一覧をクリアしました";
+    private const string DropScanningStatusMessage = "ドロップされた項目を確認中...";
+    private const string AppendLoadingStatusMessage = "FLACファイルを追加読み込み中...";
+    private const string ReplaceLoadingStatusMessage = "FLACファイルを読み込み中...";
+    private const string LoadCanceledStatusMessage = "読み込みをキャンセルしました";
+    private const string DroppedPathsEmptyStatusMessage = "ドロップされたファイルまたはフォルダを取得できませんでした";
+    private const string DroppedUnsupportedOnlyStatusMessage = "ドロップされた項目に対象のFLAC／音声・動画ファイルが含まれていません";
+    private const string AppendNoTargetFlacStatusMessage = "追加対象のFLACファイルが見つかりませんでした";
 
     private enum UnsavedChangesPromptReason
     {
@@ -24,6 +31,11 @@ public partial class MainWindowViewModel
         ReplaceTracks,
         ClearTracks
     }
+
+    /// <summary>
+    /// 直近のドロップ操作で検出された非FLAC変換対象メディア項目一覧（Step 8-3B での変換ダイアログ連携および検証用）。
+    /// </summary>
+    public IReadOnlyList<ConvertibleMediaItem> LastDroppedConvertibleItems { get; private set; } = [];
 
     [RelayCommand(CanExecute = nameof(CanOpen))]
     private async Task OpenFolderAsync()
@@ -117,6 +129,101 @@ public partial class MainWindowViewModel
             ct => _flacTagService.LoadTracksFromFilesAsync(filePaths, ct),
             sourceLabel,
             TrackLoadMode.Append);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpen))]
+    private async Task DropTracksAsync(IReadOnlyList<string>? droppedPaths)
+    {
+        if (_flacTagService is null || IsBusy)
+        {
+            return;
+        }
+
+        if (droppedPaths is null || droppedPaths.Count == 0)
+        {
+            StatusMessage = DroppedPathsEmptyStatusMessage;
+            return;
+        }
+
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = new CancellationTokenSource();
+        var cancellationToken = _loadCts.Token;
+
+        DroppedMediaClassificationResult? classification = null;
+        var hadFlacFiles = false;
+
+        IsLoading = true;
+        StatusMessage = DropScanningStatusMessage;
+
+        try
+        {
+            classification = await _mediaPathClassifierService.ClassifyPathsAsync(
+                droppedPaths,
+                includeSubdirectories: true,
+                cancellationToken);
+
+            if (classification.HasFlacFiles)
+            {
+                hadFlacFiles = true;
+                var existingPaths = new HashSet<string>(
+                    Tracks.Select(t => NormalizeFilePath(t.FilePath)),
+                    StringComparer.OrdinalIgnoreCase);
+
+                var pathsToLoad = new List<string>(classification.FlacFilePaths.Count);
+                var preFilteredDuplicateCount = 0;
+
+                foreach (var flacPath in classification.FlacFilePaths)
+                {
+                    var normalized = NormalizeFilePath(flacPath);
+                    if (existingPaths.Contains(normalized))
+                    {
+                        preFilteredDuplicateCount++;
+                    }
+                    else
+                    {
+                        pathsToLoad.Add(flacPath);
+                    }
+                }
+
+                StatusMessage = AppendLoadingStatusMessage;
+                var loadResult = pathsToLoad.Count > 0
+                    ? await _flacTagService.LoadTracksFromFilesAsync(pathsToLoad, cancellationToken)
+                    : new TrackLoadResult();
+
+                var sourceLabel = BuildDropSourceLabel(classification.ValidSourcePaths, classification.FlacFilePaths);
+                AppendTracks(loadResult, sourceLabel, preFilteredDuplicateCount);
+            }
+            else if (!classification.HasConvertibleMedia)
+            {
+                StatusMessage = classification.UnsupportedFileCount > 0
+                    ? DroppedUnsupportedOnlyStatusMessage
+                    : AppendNoTargetFlacStatusMessage;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = LoadCanceledStatusMessage;
+            return;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"読み込みエラー: {ex.Message}";
+            return;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+
+        if (classification is { HasConvertibleMedia: true })
+        {
+            await HandleDroppedConvertibleMediaAsync(classification.ConvertibleItems, hadFlacFiles);
+        }
+        else
+        {
+            LastDroppedConvertibleItems = [];
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanClearTracks))]
@@ -459,8 +566,8 @@ public partial class MainWindowViewModel
 
         IsLoading = true;
         StatusMessage = loadMode == TrackLoadMode.Append
-            ? "FLACファイルを追加読み込み中..."
-            : "FLACファイルを読み込み中...";
+            ? AppendLoadingStatusMessage
+            : ReplaceLoadingStatusMessage;
 
         try
         {
@@ -476,7 +583,7 @@ public partial class MainWindowViewModel
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "読み込みをキャンセルしました";
+            StatusMessage = LoadCanceledStatusMessage;
         }
         catch (Exception ex)
         {
@@ -525,7 +632,10 @@ public partial class MainWindowViewModel
     /// <summary>
     /// 現在のトラック一覧の末尾へ、重複ファイルを除外して新しい読み込み結果を追加する。
     /// </summary>
-    private void AppendTracks(TrackLoadResult result, string sourceDescription)
+    private void AppendTracks(
+        TrackLoadResult result,
+        string sourceDescription,
+        int preFilteredDuplicateCount = 0)
     {
         var wasEmpty = Tracks.Count == 0;
         var existingPaths = new HashSet<string>(
@@ -533,7 +643,7 @@ public partial class MainWindowViewModel
             StringComparer.OrdinalIgnoreCase);
 
         var addedCount = 0;
-        var skippedDuplicateCount = 0;
+        var skippedDuplicateCount = preFilteredDuplicateCount;
 
         foreach (var track in result.Tracks)
         {
@@ -569,6 +679,28 @@ public partial class MainWindowViewModel
 
         RefreshDirtyState();
         StatusMessage = BuildAppendStatusMessage(addedCount, skippedDuplicateCount, result.Errors.Count);
+    }
+
+    /// <summary>
+    /// ドロップされた非FLACの変換対象メディア群を処理する。
+    /// Step 8-2 時点ではステータスバーへ通知し、Step 8-3B でFLAC変換ダイアログ起動へ接続する。
+    /// </summary>
+    private Task HandleDroppedConvertibleMediaAsync(
+        IReadOnlyList<ConvertibleMediaItem> convertibleItems,
+        bool hadFlacFiles)
+    {
+        LastDroppedConvertibleItems = convertibleItems;
+
+        if (hadFlacFiles)
+        {
+            StatusMessage = $"{StatusMessage}（非FLACの音声・動画 {convertibleItems.Count} 件はスキップしました）";
+        }
+        else
+        {
+            StatusMessage = $"追加対象のFLACファイルはありません（非FLACの音声・動画ファイル {convertibleItems.Count} 件を検出）";
+        }
+
+        return Task.CompletedTask;
     }
 
     private void ClearTracks()
@@ -616,6 +748,32 @@ public partial class MainWindowViewModel
             : $"{Path.GetDirectoryName(filePaths[0])} ({filePaths.Count} ファイル選択)";
     }
 
+    private static string BuildDropSourceLabel(
+        IReadOnlyList<string> validSourcePaths,
+        IReadOnlyList<string> flacFilePaths)
+    {
+        if (validSourcePaths.Count == 1)
+        {
+            return validSourcePaths[0];
+        }
+
+        if (validSourcePaths.Count > 1)
+        {
+            var firstParent = Path.GetDirectoryName(validSourcePaths[0]);
+            if (!string.IsNullOrWhiteSpace(firstParent)
+                && validSourcePaths.All(p => string.Equals(Path.GetDirectoryName(p), firstParent, StringComparison.OrdinalIgnoreCase)))
+            {
+                return $"{firstParent} ({validSourcePaths.Count} 項目)";
+            }
+
+            return $"複数ソース（{validSourcePaths.Count} 項目）";
+        }
+
+        return flacFilePaths.Count > 0
+            ? BuildFileSelectionSourceLabel(flacFilePaths)
+            : string.Empty;
+    }
+
     private static string ResolveAppendedSourcePath(
         bool wasEmpty,
         string currentSourcePath,
@@ -654,7 +812,7 @@ public partial class MainWindowViewModel
     {
         if (addedCount == 0 && skippedDuplicateCount == 0 && errorCount == 0)
         {
-            return "追加対象のFLACファイルが見つかりませんでした";
+            return AppendNoTargetFlacStatusMessage;
         }
 
         var notes = new List<string>(2);

@@ -118,6 +118,7 @@
     <Thickness x:Key="ColumnChooserFlyoutPadding">4</Thickness>
     <Thickness x:Key="ColumnChooserHeaderMargin">0,0,0,4</Thickness>
     <Thickness x:Key="ColumnChooserDividerMargin">0,6,0,6</Thickness>
+    <Thickness x:Key="TrackListDropOverlayBadgePadding">20,12</Thickness>
 
     <!-- Toolbar / TrackGrid / Action Bar UI Labels -->
     <x:String x:Key="OpenFolderButtonText">フォルダを開く</x:String>
@@ -217,7 +218,8 @@
     <x:String x:Key="SearchPreviewHintText">行をクリックすると該当トラックを選択します</x:String>
     <x:String x:Key="SearchPreviewSplitterToolTip">上下にドラッグしてプレビュー欄の高さを調整</x:String>
     <x:String x:Key="FilterEmptyPlaceholderText">検索条件に一致するトラックがありません</x:String>
-    <x:String x:Key="EmptyListPlaceholderText">「フォルダを開く」または「ファイルを開く」からFLACファイルを読み込んでください</x:String>
+    <x:String x:Key="EmptyListPlaceholderText">「フォルダを開く」「ファイルを開く」、またはファイル／フォルダをここにドロップして読み込みます</x:String>
+    <x:String x:Key="TrackListDropOverlayText">ファイル／フォルダをここにドロップして一覧に追加</x:String>
 
     <!-- Artwork & Detail Pane UI Labels -->
     <x:String x:Key="AddArtworkButtonText">+ 追加...</x:String>

@@ -42,6 +42,7 @@ public partial class App : Application
     {
         // Services
         services.AddSingleton<IFlacTagService, FlacTagService>();
+        services.AddSingleton<IMediaPathClassifierService, MediaPathClassifierService>();
         services.AddSingleton<IFileDialogService, FileDialogService>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IArtworkService, ArtworkService>();
