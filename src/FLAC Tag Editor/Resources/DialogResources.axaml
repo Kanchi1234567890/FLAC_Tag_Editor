@@ -156,4 +156,68 @@
     <x:String x:Key="FilenameFormatColStatusHeader">状態</x:String>
     <x:String x:Key="FilenameFormatUncommittedHintText">※ 適用時は未保存変更として反映されます（確認後に「保存」または Ctrl+S で確定）</x:String>
 
+    <!-- FlacConversionDialog Sizes & Column Widths -->
+    <x:Double x:Key="FlacConversionDialogWidth">940</x:Double>
+    <x:Double x:Key="FlacConversionDialogHeight">720</x:Double>
+    <x:Double x:Key="FlacConversionDialogMinWidth">780</x:Double>
+    <x:Double x:Key="FlacConversionDialogMinHeight">560</x:Double>
+    <x:Double x:Key="FlacConversionSubPanelIndentWidth">18</x:Double>
+    <x:Double x:Key="FlacConversionRowRemoveButtonWidth">26</x:Double>
+    <Thickness x:Key="FlacConversionSubSectionIndentMargin">18,0,0,0</Thickness>
+    <Thickness x:Key="FlacConversionKindBadgePadding">6,1</Thickness>
+    <Thickness x:Key="FlacConversionKindBadgeMargin">6,2</Thickness>
+    <DataGridLength x:Key="FlacConversionColKindWidth">64</DataGridLength>
+    <DataGridLength x:Key="FlacConversionColSourceWidth">200</DataGridLength>
+    <DataGridLength x:Key="FlacConversionColOutputNameWidth">190</DataGridLength>
+    <DataGridLength x:Key="FlacConversionColOutputDirWidth">210</DataGridLength>
+    <DataGridLength x:Key="FlacConversionColStatusWidth">*</DataGridLength>
+    <DataGridLength x:Key="FlacConversionColActionWidth">42</DataGridLength>
+
+    <!-- FlacConversionDialog UI Labels -->
+    <x:String x:Key="FlacConversionDialogTitle">FLAC へ一括変換 (FFmpeg)</x:String>
+    <x:String x:Key="FlacConversionFormatSectionTitle">エンコード・出力先設定</x:String>
+    <x:String x:Key="FlacConversionPostProcessSectionTitle">タグ引き継ぎ・後処理設定</x:String>
+    <x:String x:Key="FlacConversionCompressionLabelText">圧縮率 (0〜12)</x:String>
+    <x:String x:Key="FlacConversionParallelismLabelText">同時実行数（並列変換）</x:String>
+    <x:String x:Key="FlacConversionBitDepthLabelText">ビット深度</x:String>
+    <x:String x:Key="FlacConversionSampleRateLabelText">サンプルレート</x:String>
+    <x:String x:Key="FlacConversionOutputSectionLabelText">出力先フォルダ</x:String>
+    <x:String x:Key="FlacConversionOutputSameFolderText">元ファイルと同じフォルダ</x:String>
+    <x:String x:Key="FlacConversionOutputCustomFolderText">指定フォルダへ出力</x:String>
+    <x:String x:Key="FlacConversionCustomOutputPlaceholder">出力先フォルダのフルパスを指定...</x:String>
+    <x:String x:Key="FlacConversionBrowseOutputButtonText">参照...</x:String>
+    <x:String x:Key="FlacConversionBrowseOutputToolTip">FLAC ファイルの出力先フォルダを選択します</x:String>
+    <x:String x:Key="FlacConversionPreserveSubfolderText">フォルダ読み込み／ドロップ時のサブフォルダ階層を維持する</x:String>
+    <x:String x:Key="FlacConversionConflictLabelText">同名 .flac 競合時の扱い</x:String>
+    <x:String x:Key="FlacConversionPreserveMetadataText">既存のタグ（メタデータ）を引き継ぐ</x:String>
+    <x:String x:Key="FlacConversionPreserveArtworkText">音声ファイル内の埋め込みアートワークを引き継ぐ</x:String>
+    <x:String x:Key="FlacConversionApplyReplayGainText">変換後に ReplayGain を算出して書き込む</x:String>
+    <x:String x:Key="FlacConversionDeleteSourceText">変換成功後に元の非FLACファイルを削除する</x:String>
+    <x:String x:Key="FlacConversionDeleteSourceToolTip">誤削除防止のため、ダイアログを開くたびに常に OFF にリセットされます。FFmpeg 正常終了・出力 .flac 実在（サイズ &gt; 0）・ReplayGain 成功（有効時）のすべてを満たした場合のみ削除されます。</x:String>
+    <x:String x:Key="FlacConversionPermanentDeleteWarningText">※ 完全削除はごみ箱を経由せず復元できません（変換成功ファイルのみ対象）</x:String>
+    <x:String x:Key="FlacConversionStartButtonText">変換開始</x:String>
+    <x:String x:Key="FlacConversionCancelButtonText">キャンセル</x:String>
+    <x:String x:Key="FlacConversionItemsHeaderText">変換対象・結果一覧</x:String>
+    <x:String x:Key="FlacConversionAddFilesButtonText">+ ファイル追加...</x:String>
+    <x:String x:Key="FlacConversionAddFilesToolTip">変換する非FLAC音声・動画ファイルを選択して一覧へ追加します</x:String>
+    <x:String x:Key="FlacConversionAddFolderButtonText">+ フォルダ追加...</x:String>
+    <x:String x:Key="FlacConversionAddFolderToolTip">フォルダ内の非FLAC音声・動画ファイルを再帰走査して一覧へ追加します</x:String>
+    <x:String x:Key="FlacConversionRemoveSelectedButtonText">選択を除外</x:String>
+    <x:String x:Key="FlacConversionRemoveSelectedToolTip">選択中の項目を変換対象一覧から除外します</x:String>
+    <x:String x:Key="FlacConversionClearItemsButtonText">クリア</x:String>
+    <x:String x:Key="FlacConversionClearItemsToolTip">変換対象一覧をすべてクリアします</x:String>
+    <x:String x:Key="FlacConversionEmptyItemsText">「+ ファイル追加...」「+ フォルダ追加...」、またはここに非FLAC音声・動画ファイル／フォルダをドロップしてください</x:String>
+    <x:String x:Key="FlacConversionDropOverlayText">ここにドロップして変換対象へ追加</x:String>
+    <x:String x:Key="FlacConversionColKindHeader">種別</x:String>
+    <x:String x:Key="FlacConversionColSourceHeader">元ファイル名</x:String>
+    <x:String x:Key="FlacConversionColOutputNameHeader">出力ファイル名</x:String>
+    <x:String x:Key="FlacConversionColOutputDirHeader">出力先フォルダ</x:String>
+    <x:String x:Key="FlacConversionColStatusHeader">状態</x:String>
+    <x:String x:Key="FlacConversionColRemoveHeader">除外</x:String>
+    <x:String x:Key="FlacConversionRemoveRowButtonText">×</x:String>
+    <x:String x:Key="FlacConversionRemoveRowToolTip">このファイルを変換対象から除外</x:String>
+    <x:String x:Key="FlacConversionAutoAppendCheckBoxText">変換完了後に生成された FLAC ファイルを現在のトラック一覧へ追加する</x:String>
+    <x:String x:Key="FlacConversionAutoAppendToolTip">チェック時は、このダイアログを閉じた際に変換成功した .flac ファイルをメイン画面のトラック一覧末尾へ自動追加します</x:String>
+    <x:String x:Key="FlacConversionCloseButtonText">閉じる</x:String>
+
 </ResourceDictionary>

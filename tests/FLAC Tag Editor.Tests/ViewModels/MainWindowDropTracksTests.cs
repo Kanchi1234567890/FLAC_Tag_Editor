@@ -35,6 +35,7 @@ public sealed class MainWindowDropTracksTests
         Assert.Equal(@"C:\Music\AlbumA", harness.ViewModel.CurrentSourcePath);
         Assert.Equal("2 件のFLACファイルを追加しました", harness.ViewModel.StatusMessage);
         Assert.Empty(harness.ViewModel.LastDroppedConvertibleItems);
+        Assert.Equal(0, harness.DialogService.FlacConversionCallCount);
     }
 
     [Fact]
@@ -83,7 +84,7 @@ public sealed class MainWindowDropTracksTests
     }
 
     [Fact]
-    public async Task DropTracks_MixedFlacAndConvertibleMedia_AppendsFlacAndRecordsConvertibleItemsWithStatusNotice()
+    public async Task DropTracks_MixedFlacAndConvertibleMedia_AppendsFlacAndOpensFlacConversionDialog()
     {
         var track1 = CreateTrack(@"C:\Music\Mix\01.flac", "Track 1", "Mix");
         var mp3Item = new ConvertibleMediaItem(@"C:\Music\Mix\02.mp3", MediaSourceKind.ConvertibleAudio, @"C:\Music\Mix");
@@ -103,13 +104,16 @@ public sealed class MainWindowDropTracksTests
 
         Assert.Single(harness.ViewModel.Tracks);
         Assert.Equal([mp3Item, mp4Item], harness.ViewModel.LastDroppedConvertibleItems);
+        Assert.Equal(1, harness.DialogService.FlacConversionCallCount);
+        Assert.NotNull(harness.DialogService.LastFlacConversionContext);
+        Assert.Equal([mp3Item, mp4Item], harness.DialogService.LastFlacConversionContext!.InitialItems);
         Assert.Equal(
             "1 件のFLACファイルを追加しました（非FLACの音声・動画 2 件はスキップしました）",
             harness.ViewModel.StatusMessage);
     }
 
     [Fact]
-    public async Task DropTracks_OnlyConvertibleMedia_RecordsConvertibleItemsAndNotifiesDetection()
+    public async Task DropTracks_OnlyConvertibleMedia_OpensFlacConversionDialogAndNotifiesDetectionWhenCanceled()
     {
         var wavItem = new ConvertibleMediaItem(@"C:\Music\Wav\01.wav", MediaSourceKind.ConvertibleAudio, @"C:\Music\Wav");
 
@@ -127,9 +131,100 @@ public sealed class MainWindowDropTracksTests
 
         Assert.Empty(harness.ViewModel.Tracks);
         Assert.Equal([wavItem], harness.ViewModel.LastDroppedConvertibleItems);
+        Assert.Equal(1, harness.DialogService.FlacConversionCallCount);
+        Assert.Equal([wavItem], harness.DialogService.LastFlacConversionContext!.InitialItems);
         Assert.Equal(
             "追加対象のFLACファイルはありません（非FLACの音声・動画ファイル 1 件を検出）",
             harness.ViewModel.StatusMessage);
+    }
+
+    [Fact]
+    public async Task DropTracks_ConvertibleMedia_WhenConversionSucceedsWithAutoAppend_AppendsConvertedFlacTracks()
+    {
+        var wavItem = new ConvertibleMediaItem(@"C:\Music\Wav\01.wav", MediaSourceKind.ConvertibleAudio, @"C:\Music\Wav");
+        var convertedTrack = CreateTrack(@"C:\Music\Wav\01.flac", "Converted Track 1", "Wav Album");
+
+        using var harness = CreateHarness(
+            availableTracks: [convertedTrack],
+            classificationResult: new DroppedMediaClassificationResult
+            {
+                FlacFilePaths = [],
+                ConvertibleItems = [wavItem],
+                ConvertibleMediaFilePaths = [wavItem.FilePath],
+                ValidSourcePaths = [@"C:\Music\Wav"]
+            });
+
+        harness.DialogService.NextFlacConversionResult = new FlacConversionDialogResult(
+            ConvertedFlacPathsToAppend: [convertedTrack.FilePath],
+            AutoAppendEnabled: true,
+            TotalConvertedCount: 1,
+            TotalSkippedCount: 0,
+            TotalFailedCount: 0,
+            TotalDeletedSourceCount: 1);
+
+        await harness.ViewModel.DropTracksCommand.ExecuteAsync([@"C:\Music\Wav"]);
+
+        var loadedTrack = Assert.Single(harness.ViewModel.Tracks);
+        Assert.Equal("01.flac", loadedTrack.FileName);
+        Assert.Same(loadedTrack, harness.ViewModel.SelectedTrack);
+        Assert.Contains("FLAC変換完了（成功 1 件・元削除 1 件）", harness.ViewModel.StatusMessage);
+        Assert.Contains("1 件のFLACファイルを追加しました", harness.ViewModel.StatusMessage);
+    }
+
+    [Fact]
+    public async Task DropTracks_ConvertibleMedia_WhenConversionSucceedsWithoutAutoAppend_UpdatesStatusWithoutAppending()
+    {
+        var wavItem = new ConvertibleMediaItem(@"C:\Music\Wav\01.wav", MediaSourceKind.ConvertibleAudio, @"C:\Music\Wav");
+        var convertedTrack = CreateTrack(@"C:\Music\Wav\01.flac", "Converted Track 1", "Wav Album");
+
+        using var harness = CreateHarness(
+            availableTracks: [convertedTrack],
+            classificationResult: new DroppedMediaClassificationResult
+            {
+                FlacFilePaths = [],
+                ConvertibleItems = [wavItem],
+                ConvertibleMediaFilePaths = [wavItem.FilePath],
+                ValidSourcePaths = [@"C:\Music\Wav"]
+            });
+
+        harness.DialogService.NextFlacConversionResult = new FlacConversionDialogResult(
+            ConvertedFlacPathsToAppend: [],
+            AutoAppendEnabled: false,
+            TotalConvertedCount: 1,
+            TotalSkippedCount: 0,
+            TotalFailedCount: 0,
+            TotalDeletedSourceCount: 0);
+
+        await harness.ViewModel.DropTracksCommand.ExecuteAsync([@"C:\Music\Wav"]);
+
+        Assert.Empty(harness.ViewModel.Tracks);
+        Assert.Equal("FLAC変換が完了しました（成功 1 件）", harness.ViewModel.StatusMessage);
+    }
+
+    [Fact]
+    public async Task OpenFlacConversionCommand_WhenTrackListIsEmpty_OpensDialogWithEmptyItemsAndAppendsConvertedTracks()
+    {
+        var convertedTrack = CreateTrack(@"C:\Music\Out\Converted.flac", "Converted", "Album");
+
+        using var harness = CreateHarness(
+            availableTracks: [convertedTrack],
+            classificationResult: new DroppedMediaClassificationResult());
+
+        Assert.True(harness.ViewModel.OpenFlacConversionCommand.CanExecute(null));
+        harness.DialogService.NextFlacConversionResult = new FlacConversionDialogResult(
+            ConvertedFlacPathsToAppend: [convertedTrack.FilePath],
+            AutoAppendEnabled: true,
+            TotalConvertedCount: 1,
+            TotalSkippedCount: 0,
+            TotalFailedCount: 0,
+            TotalDeletedSourceCount: 0);
+
+        await harness.ViewModel.OpenFlacConversionCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, harness.DialogService.FlacConversionCallCount);
+        Assert.Empty(harness.DialogService.LastFlacConversionContext!.InitialItems);
+        Assert.Single(harness.ViewModel.Tracks);
+        Assert.Equal("Converted.flac", harness.ViewModel.Tracks[0].FileName);
     }
 
     [Fact]
@@ -147,6 +242,7 @@ public sealed class MainWindowDropTracksTests
 
         Assert.Empty(harness.ViewModel.Tracks);
         Assert.Empty(harness.ViewModel.LastDroppedConvertibleItems);
+        Assert.Equal(0, harness.DialogService.FlacConversionCallCount);
         Assert.Equal(
             "ドロップされた項目に対象のFLAC／音声・動画ファイルが含まれていません",
             harness.ViewModel.StatusMessage);
@@ -173,12 +269,13 @@ public sealed class MainWindowDropTracksTests
     {
         var flacTagService = new FakeFlacTagService(availableTracks);
         var classifierService = new FakeMediaPathClassifierService { NextResult = classificationResult };
+        var dialogService = new FakeDialogService();
         var audioPlayerService = new FakeAudioPlayerService();
 
         var viewModel = new MainWindowViewModel(
             flacTagService: flacTagService,
             fileDialogService: new FakeFileDialogService(),
-            dialogService: new FakeDialogService(),
+            dialogService: dialogService,
             artworkService: new FakeArtworkService(),
             clipboardService: new FakeClipboardService(),
             tsvPasteService: new TsvPasteService(),
@@ -188,18 +285,20 @@ public sealed class MainWindowDropTracksTests
             audioPlayerService: audioPlayerService,
             mediaPathClassifierService: classifierService);
 
-        return new TestHarness(viewModel, flacTagService, classifierService, audioPlayerService);
+        return new TestHarness(viewModel, flacTagService, classifierService, dialogService, audioPlayerService);
     }
 
     private sealed class TestHarness(
         MainWindowViewModel viewModel,
         FakeFlacTagService flacTagService,
         FakeMediaPathClassifierService classifierService,
+        FakeDialogService dialogService,
         FakeAudioPlayerService audioPlayerService) : IDisposable
     {
         public MainWindowViewModel ViewModel { get; } = viewModel;
         public FakeFlacTagService FlacTagService { get; } = flacTagService;
         public FakeMediaPathClassifierService ClassifierService { get; } = classifierService;
+        public FakeDialogService DialogService { get; } = dialogService;
 
         public void Dispose()
         {
@@ -253,6 +352,7 @@ public sealed class MainWindowDropTracksTests
     {
         public Task<string?> OpenFolderAsync(string title) => Task.FromResult<string?>(null);
         public Task<IReadOnlyList<string>> OpenFlacFilesAsync(string title) => Task.FromResult<IReadOnlyList<string>>([]);
+        public Task<IReadOnlyList<string>> OpenConvertibleMediaFilesAsync(string title) => Task.FromResult<IReadOnlyList<string>>([]);
         public Task<string?> OpenImageFileAsync(string title) => Task.FromResult<string?>(null);
         public Task<IReadOnlyList<string>> OpenImageFilesAsync(string title) => Task.FromResult<IReadOnlyList<string>>([]);
         public Task<string?> OpenFfmpegExecutableAsync(string title) => Task.FromResult<string?>(null);
@@ -260,6 +360,10 @@ public sealed class MainWindowDropTracksTests
 
     private sealed class FakeDialogService : IDialogService
     {
+        public int FlacConversionCallCount { get; private set; }
+        public FlacConversionDialogContext? LastFlacConversionContext { get; private set; }
+        public FlacConversionDialogResult? NextFlacConversionResult { get; set; }
+
         public Task<UnsavedChangesAction> ConfirmUnsavedChangesAsync(UnsavedChangesPromptContext context) =>
             Task.FromResult(UnsavedChangesAction.Cancel);
 
@@ -273,6 +377,13 @@ public sealed class MainWindowDropTracksTests
 
         public Task<FilenameFormatDialogResult?> ShowFilenameFormatReplaceAsync(FilenameFormatDialogContext context) =>
             Task.FromResult<FilenameFormatDialogResult?>(null);
+
+        public Task<FlacConversionDialogResult?> ShowFlacConversionAsync(FlacConversionDialogContext context)
+        {
+            FlacConversionCallCount++;
+            LastFlacConversionContext = context;
+            return Task.FromResult(NextFlacConversionResult);
+        }
     }
 
     private sealed class FakeArtworkService : IArtworkService

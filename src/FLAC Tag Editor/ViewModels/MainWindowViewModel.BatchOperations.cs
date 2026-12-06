@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using FLAC_Tag_Editor.Models;
@@ -47,6 +48,16 @@ public partial class MainWindowViewModel
         {
             StatusMessage = $"独自タグ定義を更新しました（{CustomTagCatalog.Definitions.Count} 件）";
         }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpen))]
+    private async Task OpenFlacConversionAsync()
+    {
+        await OpenFlacConversionCoreAsync(
+            initialItems: [],
+            launchedFromDrop: false,
+            hadFlacFilesFromDrop: false,
+            previousDropStatusMessage: null);
     }
 
     [RelayCommand(CanExecute = nameof(CanOpenFilenameFormatReplace))]
@@ -233,6 +244,168 @@ public partial class MainWindowViewModel
             truncatedRows,
             truncatedCells,
             bypassedReadOnlyColumns > 0);
+    }
+
+    private async Task OpenFlacConversionCoreAsync(
+        IReadOnlyList<ConvertibleMediaItem> initialItems,
+        bool launchedFromDrop,
+        bool hadFlacFilesFromDrop,
+        string? previousDropStatusMessage)
+    {
+        if (_dialogService is null || IsBusy)
+        {
+            if (launchedFromDrop)
+            {
+                ApplyUnconvertedDropStatusMessage(initialItems.Count, hadFlacFilesFromDrop, previousDropStatusMessage);
+            }
+
+            return;
+        }
+
+        var initialFfmpegPath = string.Empty;
+        if (_appSettingsService is not null)
+        {
+            try
+            {
+                var loadResult = await _appSettingsService.LoadAsync();
+                initialFfmpegPath = loadResult.Settings.ReplayGain?.FfmpegPath ?? string.Empty;
+            }
+            catch
+            {
+                // 設定読み込みエラー時は自動検出として続行
+            }
+        }
+
+        var dialogResult = await _dialogService.ShowFlacConversionAsync(
+            new FlacConversionDialogContext(initialItems, initialFfmpegPath));
+
+        if (dialogResult is null)
+        {
+            if (launchedFromDrop)
+            {
+                ApplyUnconvertedDropStatusMessage(initialItems.Count, hadFlacFilesFromDrop, previousDropStatusMessage);
+            }
+
+            return;
+        }
+
+        if (dialogResult.AutoAppendEnabled
+            && dialogResult.ConvertedFlacPathsToAppend.Count > 0
+            && _flacTagService is not null)
+        {
+            var existingPaths = new HashSet<string>(
+                Tracks.Select(t => NormalizeFilePath(t.FilePath)),
+                StringComparer.OrdinalIgnoreCase);
+
+            var pathsToLoad = new List<string>(dialogResult.ConvertedFlacPathsToAppend.Count);
+            var preFilteredDuplicateCount = 0;
+
+            foreach (var flacPath in dialogResult.ConvertedFlacPathsToAppend)
+            {
+                var normalized = NormalizeFilePath(flacPath);
+                if (existingPaths.Contains(normalized))
+                {
+                    preFilteredDuplicateCount++;
+                }
+                else
+                {
+                    pathsToLoad.Add(flacPath);
+                }
+            }
+
+            _loadCts?.Cancel();
+            _loadCts?.Dispose();
+            _loadCts = new CancellationTokenSource();
+            var cancellationToken = _loadCts.Token;
+
+            IsLoading = true;
+            StatusMessage = AppendLoadingStatusMessage;
+
+            try
+            {
+                var loadResult = pathsToLoad.Count > 0
+                    ? await _flacTagService.LoadTracksFromFilesAsync(pathsToLoad, cancellationToken)
+                    : new TrackLoadResult();
+
+                var sourceLabel = BuildFileSelectionSourceLabel(dialogResult.ConvertedFlacPathsToAppend);
+                AppendTracks(loadResult, sourceLabel, preFilteredDuplicateCount);
+                StatusMessage = BuildFlacConversionStatusMessage(dialogResult, StatusMessage);
+            }
+            catch (OperationCanceledException)
+            {
+                StatusMessage = LoadCanceledStatusMessage;
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"FLAC変換後の追加読み込みエラー: {ex.Message}";
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+
+            return;
+        }
+
+        StatusMessage = BuildFlacConversionStatusMessage(dialogResult, appendedNotice: null);
+    }
+
+    private void ApplyUnconvertedDropStatusMessage(
+        int convertibleItemCount,
+        bool hadFlacFilesFromDrop,
+        string? previousDropStatusMessage)
+    {
+        if (hadFlacFilesFromDrop)
+        {
+            StatusMessage = $"{previousDropStatusMessage}（非FLACの音声・動画 {convertibleItemCount} 件はスキップしました）";
+        }
+        else
+        {
+            StatusMessage = $"追加対象のFLACファイルはありません（非FLACの音声・動画ファイル {convertibleItemCount} 件を検出）";
+        }
+    }
+
+    private static string BuildFlacConversionStatusMessage(
+        FlacConversionDialogResult result,
+        string? appendedNotice)
+    {
+        var summaryParts = new List<string>(4)
+        {
+            $"成功 {result.TotalConvertedCount} 件"
+        };
+
+        if (result.TotalSkippedCount > 0)
+        {
+            summaryParts.Add($"スキップ {result.TotalSkippedCount} 件");
+        }
+
+        if (result.TotalFailedCount > 0)
+        {
+            summaryParts.Add($"失敗 {result.TotalFailedCount} 件");
+        }
+
+        if (result.TotalDeletedSourceCount > 0)
+        {
+            summaryParts.Add($"元削除 {result.TotalDeletedSourceCount} 件");
+        }
+
+        var summaryText = string.Join("・", summaryParts);
+        if (!string.IsNullOrWhiteSpace(appendedNotice))
+        {
+            return $"FLAC変換完了（{summaryText}）— {appendedNotice}";
+        }
+
+        if (result.TotalConvertedCount > 0)
+        {
+            return $"FLAC変換が完了しました（{summaryText}）";
+        }
+
+        if (result.TotalSkippedCount > 0 && result.TotalFailedCount == 0)
+        {
+            return $"FLAC変換: 同名の .flac が存在するため {result.TotalSkippedCount} 件スキップされました";
+        }
+
+        return $"FLAC変換に失敗しました（{summaryText}）";
     }
 
     private async Task OpenReplayGainDialogCoreAsync(bool preferSelectedTracks)

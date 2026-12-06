@@ -131,16 +131,6 @@ public sealed record ReplayGainProgress(
 }
 
 /// <summary>
-/// FFmpeg 実行ファイルの検証結果。
-/// </summary>
-public sealed record FfmpegValidationResult(
-    bool IsAvailable,
-    string? ResolvedPath,
-    string? VersionText,
-    string? ErrorMessage,
-    bool IsAutoDetected);
-
-/// <summary>
 /// 1 トラック分の ReplayGain 計算結果。
 /// </summary>
 public sealed record ReplayGainTrackResult(

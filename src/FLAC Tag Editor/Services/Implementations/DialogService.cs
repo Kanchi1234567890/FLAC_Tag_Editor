@@ -17,17 +17,23 @@ namespace FLAC_Tag_Editor.Services.Implementations;
 public sealed class DialogService : IDialogService
 {
     private readonly IReplayGainService _replayGainService;
+    private readonly IFlacConversionService _flacConversionService;
+    private readonly IMediaPathClassifierService _mediaPathClassifierService;
     private readonly IFileDialogService _fileDialogService;
     private readonly IAppSettingsService _appSettingsService;
     private readonly IFilenameFormatPresetService _filenameFormatPresetService;
 
     public DialogService(
         IReplayGainService replayGainService,
+        IFlacConversionService flacConversionService,
+        IMediaPathClassifierService mediaPathClassifierService,
         IFileDialogService fileDialogService,
         IAppSettingsService appSettingsService,
         IFilenameFormatPresetService filenameFormatPresetService)
     {
         _replayGainService = replayGainService ?? throw new ArgumentNullException(nameof(replayGainService));
+        _flacConversionService = flacConversionService ?? throw new ArgumentNullException(nameof(flacConversionService));
+        _mediaPathClassifierService = mediaPathClassifierService ?? throw new ArgumentNullException(nameof(mediaPathClassifierService));
         _fileDialogService = fileDialogService ?? throw new ArgumentNullException(nameof(fileDialogService));
         _appSettingsService = appSettingsService ?? throw new ArgumentNullException(nameof(appSettingsService));
         _filenameFormatPresetService = filenameFormatPresetService ?? throw new ArgumentNullException(nameof(filenameFormatPresetService));
@@ -114,6 +120,33 @@ public sealed class DialogService : IDialogService
             viewModel,
             handler => viewModel.CloseRequested += handler,
             handler => viewModel.CloseRequested -= handler);
+    }
+
+    public async Task<FlacConversionDialogResult?> ShowFlacConversionAsync(FlacConversionDialogContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        if (GetMainWindow() is not { } owner)
+        {
+            return null;
+        }
+
+        using var viewModel = new FlacConversionDialogViewModel(
+            context,
+            _flacConversionService,
+            _mediaPathClassifierService,
+            _fileDialogService,
+            _appSettingsService);
+        await viewModel.LoadSettingsAsync();
+
+        var modalResult = await ShowModalAsync<FlacConversionDialogResult?, FlacConversionDialogResult>(
+            owner,
+            new FlacConversionDialog(),
+            viewModel,
+            handler => viewModel.CloseRequested += handler,
+            handler => viewModel.CloseRequested -= handler);
+
+        return modalResult ?? viewModel.BuildDialogResult();
     }
 
     private static async Task<TDialogResult?> ShowModalAsync<TCloseArg, TDialogResult>(

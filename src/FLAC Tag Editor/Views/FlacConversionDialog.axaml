@@ -1,0 +1,605 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:FLAC_Tag_Editor.Models"
+        xmlns:vm="using:FLAC_Tag_Editor.ViewModels"
+        xmlns:views="using:FLAC_Tag_Editor.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="940" d:DesignHeight="720"
+        x:Class="FLAC_Tag_Editor.Views.FlacConversionDialog"
+        x:DataType="vm:FlacConversionDialogViewModel"
+        Classes="modal-dialog"
+        Icon="/Assets/FLAC Tag Editor.ico"
+        Title="{DynamicResource FlacConversionDialogTitle}"
+        Width="{DynamicResource FlacConversionDialogWidth}"
+        Height="{DynamicResource FlacConversionDialogHeight}"
+        MinWidth="{DynamicResource FlacConversionDialogMinWidth}"
+        MinHeight="{DynamicResource FlacConversionDialogMinHeight}"
+        CanResize="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        views:WindowClosingBehavior.CloseGuard="{Binding}">
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
+        <KeyBinding Gesture="Delete" Command="{Binding RemoveSelectedItemCommand}"/>
+    </Window.KeyBindings>
+
+    <Window.Styles>
+        <Style Selector="Border.ffmpeg-status-badge">
+            <Setter Property="Background" Value="{DynamicResource ReplayGainErrorBadgeBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderColor}"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+            <Setter Property="Padding" Value="{DynamicResource PlayerStatusBadgePadding}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="Border.ffmpeg-status-badge.available">
+            <Setter Property="Background" Value="{DynamicResource ReplayGainReadyBadgeBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PreviewReadyTextColor}"/>
+        </Style>
+
+        <Style Selector="Border.conv-kind-badge">
+            <Setter Property="Background" Value="{DynamicResource FilenameStandardTagChipBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FilenameStandardTagChipBorderColor}"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
+            <Setter Property="Padding" Value="{DynamicResource FlacConversionKindBadgePadding}"/>
+            <Setter Property="Margin" Value="{DynamicResource FlacConversionKindBadgeMargin}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="Border.conv-kind-badge.video">
+            <Setter Property="Background" Value="{DynamicResource FilenameCustomTagChipBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FilenameCustomTagChipBorderColor}"/>
+        </Style>
+
+        <Style Selector="TextBlock.conv-status">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}"/>
+            <Setter Property="FontSize" Value="{DynamicResource LabelFontSize}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <Style Selector="TextBlock.conv-status.converted">
+            <Setter Property="Foreground" Value="{DynamicResource PreviewReadyTextColor}"/>
+        </Style>
+
+        <Style Selector="TextBlock.conv-status.warning">
+            <Setter Property="Foreground" Value="{DynamicResource PreviewWarningTextColor}"/>
+        </Style>
+
+        <Style Selector="TextBlock.conv-status.error">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style Selector="Border.conv-drop-overlay">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+
+        <Style Selector="Border.conv-drop-target.drag-over Border.conv-drop-overlay">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+    </Window.Styles>
+
+    <Design.DataContext>
+        <vm:FlacConversionDialogViewModel/>
+    </Design.DataContext>
+
+    <Grid Margin="{DynamicResource UnsavedDialogPadding}"
+          RowDefinitions="Auto,Auto,Auto,*,Auto"
+          RowSpacing="{DynamicResource ReplayGainSectionSpacing}">
+
+        <!-- 1. FFmpeg 設定カード -->
+        <Border Grid.Row="0" Classes="dialog-card">
+            <StackPanel Spacing="{DynamicResource SmallItemSpacing}">
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="{DynamicResource DetailItemSpacing}">
+                    <TextBlock Grid.Column="0"
+                               Text="{DynamicResource ReplayGainFfmpegSectionTitle}"
+                               Foreground="{DynamicResource SectionHeaderColor}"
+                               FontSize="{DynamicResource SectionHeaderFontSize}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding FfmpegStatusDetailText}"
+                               ToolTip.Tip="{Binding FfmpegStatusDetailText}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                    <Border Grid.Column="2"
+                            Classes="ffmpeg-status-badge"
+                            Classes.available="{Binding IsFfmpegAvailable}">
+                        <TextBlock Text="{Binding FfmpegStatusBadgeText}"
+                                   Foreground="{DynamicResource TextColor}"
+                                   FontSize="{DynamicResource SmallLabelFontSize}"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto"
+                      ColumnSpacing="{DynamicResource SmallItemSpacing}">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding FfmpegPath, Mode=TwoWay}"
+                             PlaceholderText="{DynamicResource ReplayGainFfmpegPathPlaceholder}"
+                             IsEnabled="{Binding CanEditOptions}"
+                             Classes="editable-field"/>
+                    <Button Grid.Column="1"
+                            Content="{DynamicResource ReplayGainBrowseFfmpegButtonText}"
+                            Command="{Binding BrowseFfmpegCommand}"
+                            ToolTip.Tip="{DynamicResource ReplayGainBrowseFfmpegToolTip}"
+                            Padding="{DynamicResource ArtworkActionButtonPadding}"/>
+                    <Button Grid.Column="2"
+                            Content="{DynamicResource ReplayGainAutoDetectFfmpegButtonText}"
+                            Command="{Binding ClearFfmpegPathCommand}"
+                            ToolTip.Tip="{DynamicResource ReplayGainAutoDetectFfmpegToolTip}"
+                            Padding="{DynamicResource ArtworkActionButtonPadding}"/>
+                    <Button Grid.Column="3"
+                            Content="{DynamicResource ReplayGainValidateFfmpegButtonText}"
+                            Command="{Binding ValidateFfmpegCommand}"
+                            ToolTip.Tip="{DynamicResource ReplayGainValidateFfmpegToolTip}"
+                            Padding="{DynamicResource ArtworkActionButtonPadding}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 2. 変換オプション設定カード -->
+        <Border Grid.Row="1" Classes="dialog-card">
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="{DynamicResource ReplayGainOptionColumnSpacing}">
+
+                <!-- 左列: エンコード設定・出力先・同名競合 -->
+                <StackPanel Grid.Column="0" Spacing="{DynamicResource SmallItemSpacing}">
+                    <TextBlock Text="{DynamicResource FlacConversionFormatSectionTitle}"
+                               Foreground="{DynamicResource SectionHeaderColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               FontWeight="SemiBold"/>
+
+                    <Grid ColumnDefinitions="*,*"
+                          RowDefinitions="Auto,Auto"
+                          ColumnSpacing="{DynamicResource DetailItemSpacing}"
+                          RowSpacing="{DynamicResource SmallItemSpacing}"
+                          IsEnabled="{Binding CanEditOptions}">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                            <TextBlock Text="{DynamicResource FlacConversionCompressionLabelText}"
+                                       Foreground="{DynamicResource SecondaryTextColor}"
+                                       FontSize="{DynamicResource LabelFontSize}"/>
+                            <ComboBox ItemsSource="{Binding CompressionLevelOptions}"
+                                      SelectedItem="{Binding SelectedCompressionLevelOption, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      FontSize="{DynamicResource LabelFontSize}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FlacCompressionLevelOption">
+                                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                            <TextBlock Text="{DynamicResource FlacConversionParallelismLabelText}"
+                                       Foreground="{DynamicResource SecondaryTextColor}"
+                                       FontSize="{DynamicResource LabelFontSize}"/>
+                            <ComboBox ItemsSource="{Binding ParallelismOptions}"
+                                      SelectedItem="{Binding SelectedParallelismOption, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      FontSize="{DynamicResource LabelFontSize}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FlacParallelismOption">
+                                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                            <TextBlock Text="{DynamicResource FlacConversionBitDepthLabelText}"
+                                       Foreground="{DynamicResource SecondaryTextColor}"
+                                       FontSize="{DynamicResource LabelFontSize}"/>
+                            <ComboBox ItemsSource="{Binding BitDepthOptions}"
+                                      SelectedItem="{Binding SelectedBitDepthOption, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      FontSize="{DynamicResource LabelFontSize}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FlacBitDepthOption">
+                                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                            <TextBlock Text="{DynamicResource FlacConversionSampleRateLabelText}"
+                                       Foreground="{DynamicResource SecondaryTextColor}"
+                                       FontSize="{DynamicResource LabelFontSize}"/>
+                            <ComboBox ItemsSource="{Binding SampleRateOptions}"
+                                      SelectedItem="{Binding SelectedSampleRateOption, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      FontSize="{DynamicResource LabelFontSize}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FlacSampleRateOption">
+                                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                        <TextBlock Text="{DynamicResource FlacConversionOutputSectionLabelText}"
+                                   Foreground="{DynamicResource SecondaryTextColor}"
+                                   FontSize="{DynamicResource LabelFontSize}"/>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="{DynamicResource ReplayGainOptionColumnSpacing}"
+                                    IsEnabled="{Binding CanEditOptions}">
+                            <RadioButton GroupName="FlacConversionOutputMode"
+                                         Content="{DynamicResource FlacConversionOutputSameFolderText}"
+                                         IsChecked="{Binding IsSameAsSourceOutput, Mode=TwoWay}"
+                                         FontSize="{DynamicResource BodyFontSize}"/>
+                            <RadioButton GroupName="FlacConversionOutputMode"
+                                         Content="{DynamicResource FlacConversionOutputCustomFolderText}"
+                                         IsChecked="{Binding IsCustomDirectoryOutput, Mode=TwoWay}"
+                                         FontSize="{DynamicResource BodyFontSize}"/>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="{DynamicResource SmallItemSpacing}"
+                              IsEnabled="{Binding CanEditCustomOutputOptions}">
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding CustomOutputDirectory, Mode=TwoWay}"
+                                     PlaceholderText="{DynamicResource FlacConversionCustomOutputPlaceholder}"
+                                     Classes="editable-field"
+                                     Classes.error="{Binding HasCustomOutputDirectoryError}"/>
+                            <Button Grid.Column="1"
+                                    Content="{DynamicResource FlacConversionBrowseOutputButtonText}"
+                                    Command="{Binding BrowseOutputDirectoryCommand}"
+                                    ToolTip.Tip="{DynamicResource FlacConversionBrowseOutputToolTip}"
+                                    Padding="{DynamicResource ArtworkActionButtonPadding}"/>
+                        </Grid>
+
+                        <CheckBox Content="{DynamicResource FlacConversionPreserveSubfolderText}"
+                                  IsChecked="{Binding PreserveSubfolderStructure, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanEditCustomOutputOptions}"
+                                  FontSize="{DynamicResource LabelFontSize}"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="{DynamicResource ArtworkThumbContentSpacing}"
+                                IsEnabled="{Binding CanEditOptions}">
+                        <TextBlock Text="{DynamicResource FlacConversionConflictLabelText}"
+                                   Foreground="{DynamicResource SecondaryTextColor}"
+                                   FontSize="{DynamicResource LabelFontSize}"/>
+                        <ComboBox ItemsSource="{Binding ConflictModeOptions}"
+                                  SelectedItem="{Binding SelectedConflictModeOption, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch"
+                                  FontSize="{DynamicResource LabelFontSize}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:FlacConflictModeOption">
+                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 右列: タグ・アートワーク引き継ぎ / ReplayGain / 安全元ファイル削除 -->
+                <StackPanel Grid.Column="1" Spacing="{DynamicResource SmallItemSpacing}">
+                    <TextBlock Text="{DynamicResource FlacConversionPostProcessSectionTitle}"
+                               Foreground="{DynamicResource SectionHeaderColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               FontWeight="SemiBold"/>
+
+                    <StackPanel Spacing="{DynamicResource ArtworkThumbContentSpacing}"
+                                IsEnabled="{Binding CanEditOptions}">
+                        <CheckBox Content="{DynamicResource FlacConversionPreserveMetadataText}"
+                                  IsChecked="{Binding PreserveMetadata, Mode=TwoWay}"
+                                  FontSize="{DynamicResource BodyFontSize}"/>
+                        <CheckBox Content="{DynamicResource FlacConversionPreserveArtworkText}"
+                                  IsChecked="{Binding PreserveArtwork, Mode=TwoWay}"
+                                  FontSize="{DynamicResource BodyFontSize}"/>
+                    </StackPanel>
+
+                    <Border Height="{DynamicResource ColumnChooserDividerHeight}"
+                            Background="{DynamicResource DialogCardBorderColor}"/>
+
+                    <StackPanel Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                        <CheckBox Content="{DynamicResource FlacConversionApplyReplayGainText}"
+                                  IsChecked="{Binding ApplyReplayGain, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanEditOptions}"
+                                  FontSize="{DynamicResource BodyFontSize}"/>
+
+                        <StackPanel Margin="{DynamicResource FlacConversionSubSectionIndentMargin}"
+                                    Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="{DynamicResource ReplayGainOptionColumnSpacing}"
+                                        IsEnabled="{Binding CanEditReplayGainOptions}">
+                                <RadioButton GroupName="FlacConversionReplayGainMode"
+                                             Content="{DynamicResource ReplayGainModeTrackAndAlbumText}"
+                                             IsChecked="{Binding IsReplayGainTrackAndAlbumMode, Mode=TwoWay}"
+                                             FontSize="{DynamicResource LabelFontSize}"/>
+                                <RadioButton GroupName="FlacConversionReplayGainMode"
+                                             Content="{DynamicResource ReplayGainModeTrackOnlyText}"
+                                             IsChecked="{Binding IsReplayGainTrackOnlyMode, Mode=TwoWay}"
+                                             FontSize="{DynamicResource LabelFontSize}"/>
+                            </StackPanel>
+
+                            <ComboBox ItemsSource="{Binding ReplayGainAlbumGroupingOptions}"
+                                      SelectedItem="{Binding SelectedReplayGainAlbumGroupingOption, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanEditReplayGainGrouping}"
+                                      HorizontalAlignment="Stretch"
+                                      FontSize="{DynamicResource LabelFontSize}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ReplayGainAlbumGroupingOption">
+                                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Height="{DynamicResource ColumnChooserDividerHeight}"
+                            Background="{DynamicResource DialogCardBorderColor}"/>
+
+                    <StackPanel Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                        <CheckBox Content="{DynamicResource FlacConversionDeleteSourceText}"
+                                  IsChecked="{Binding DeleteSourceAfterConversion, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanEditOptions}"
+                                  ToolTip.Tip="{DynamicResource FlacConversionDeleteSourceToolTip}"
+                                  FontSize="{DynamicResource BodyFontSize}"/>
+
+                        <StackPanel Margin="{DynamicResource FlacConversionSubSectionIndentMargin}"
+                                    Spacing="{DynamicResource ArtworkThumbContentSpacing}">
+                            <ComboBox ItemsSource="{Binding SourceDeletionModeOptions}"
+                                      SelectedItem="{Binding SelectedSourceDeletionModeOption, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanEditSourceDeletionMode}"
+                                      HorizontalAlignment="Stretch"
+                                      FontSize="{DynamicResource LabelFontSize}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FlacSourceDeletionModeOption">
+                                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Text="{DynamicResource FlacConversionPermanentDeleteWarningText}"
+                                       IsVisible="{Binding IsPermanentDeleteSelected}"
+                                       Foreground="{DynamicResource BulkClearedBadgeForegroundColor}"
+                                       FontSize="{DynamicResource SmallLabelFontSize}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 3. 実行・進捗バー領域 -->
+        <Border Grid.Row="2" Classes="dialog-card">
+            <StackPanel Spacing="{DynamicResource SmallItemSpacing}">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto"
+                      ColumnSpacing="{DynamicResource DetailItemSpacing}">
+                    <Button Grid.Column="0"
+                            Content="{DynamicResource FlacConversionStartButtonText}"
+                            Command="{Binding StartConversionCommand}"
+                            Classes="dialog-primary"
+                            Padding="{DynamicResource UnsavedDialogButtonPadding}"/>
+                    <Button Grid.Column="1"
+                            Content="{DynamicResource FlacConversionCancelButtonText}"
+                            Command="{Binding CancelConversionCommand}"
+                            IsEnabled="{Binding IsConverting}"
+                            Padding="{DynamicResource UnsavedDialogButtonPadding}"/>
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding CurrentStatusText}"
+                               ToolTip.Tip="{Binding CurrentStatusText}"
+                               Foreground="{DynamicResource TextColor}"
+                               FontSize="{DynamicResource BodyFontSize}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="3"
+                               Text="{Binding ProgressCountText}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource LabelFontSize}"
+                               VerticalAlignment="Center"/>
+                </Grid>
+
+                <ProgressBar Minimum="0"
+                             Maximum="100"
+                             Value="{Binding ProgressPercent}"
+                             Height="{DynamicResource ReplayGainProgressBarHeight}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 4. 変換対象・結果一覧（D&D 追加対応） -->
+        <Border Grid.Row="3"
+                Classes="dialog-recessed conv-drop-target"
+                views:TrackListDropBehavior.DropCommand="{Binding DropItemsCommand}">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0"
+                        Background="{DynamicResource SearchPreviewHeaderBackgroundColor}"
+                        BorderBrush="{DynamicResource DialogRecessedBorderColor}"
+                        BorderThickness="{DynamicResource BottomBorderThickness}"
+                        Padding="{DynamicResource SearchPreviewHeaderPadding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          ColumnSpacing="{DynamicResource DetailItemSpacing}">
+                        <TextBlock Grid.Column="0"
+                                   Text="{DynamicResource FlacConversionItemsHeaderText}"
+                                   Foreground="{DynamicResource SectionHeaderColor}"
+                                   FontSize="{DynamicResource LabelFontSize}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding ResultSummaryText}"
+                                   ToolTip.Tip="{Binding ResultSummaryText}"
+                                   Foreground="{DynamicResource SecondaryTextColor}"
+                                   FontSize="{DynamicResource LabelFontSize}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <StackPanel Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    Spacing="{DynamicResource SmallItemSpacing}">
+                            <Button Content="{DynamicResource FlacConversionAddFilesButtonText}"
+                                    Command="{Binding AddFilesCommand}"
+                                    ToolTip.Tip="{DynamicResource FlacConversionAddFilesToolTip}"
+                                    Padding="{DynamicResource CompactButtonPadding}"
+                                    FontSize="{DynamicResource LabelFontSize}"/>
+                            <Button Content="{DynamicResource FlacConversionAddFolderButtonText}"
+                                    Command="{Binding AddFolderCommand}"
+                                    ToolTip.Tip="{DynamicResource FlacConversionAddFolderToolTip}"
+                                    Padding="{DynamicResource CompactButtonPadding}"
+                                    FontSize="{DynamicResource LabelFontSize}"/>
+                            <Button Content="{DynamicResource FlacConversionRemoveSelectedButtonText}"
+                                    Command="{Binding RemoveSelectedItemCommand}"
+                                    ToolTip.Tip="{DynamicResource FlacConversionRemoveSelectedToolTip}"
+                                    Padding="{DynamicResource CompactButtonPadding}"
+                                    FontSize="{DynamicResource LabelFontSize}"/>
+                            <Button Content="{DynamicResource FlacConversionClearItemsButtonText}"
+                                    Command="{Binding ClearItemsCommand}"
+                                    ToolTip.Tip="{DynamicResource FlacConversionClearItemsToolTip}"
+                                    Padding="{DynamicResource CompactButtonPadding}"
+                                    FontSize="{DynamicResource LabelFontSize}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <TextBlock Text="{DynamicResource FlacConversionEmptyItemsText}"
+                               IsVisible="{Binding !HasItems}"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               FontSize="{DynamicResource BodyFontSize}"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="{DynamicResource DetailPanePadding}"/>
+
+                    <DataGrid ItemsSource="{Binding Items}"
+                              SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                              IsVisible="{Binding HasItems}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserReorderColumns="False"
+                              CanUserResizeColumns="True"
+                              CanUserSortColumns="True"
+                              GridLinesVisibility="Horizontal"
+                              Background="{DynamicResource MainWindowBackgroundColor}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{StaticResource FlacConversionColKindHeader}"
+                                                    SortMemberPath="KindBadgeText"
+                                                    Width="{StaticResource FlacConversionColKindWidth}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:FlacConversionItemViewModel">
+                                        <Border Classes="conv-kind-badge"
+                                                Classes.video="{Binding IsVideo}">
+                                            <TextBlock Text="{Binding KindBadgeText}"
+                                                       Foreground="{DynamicResource TextColor}"
+                                                       FontSize="{DynamicResource SmallLabelFontSize}"
+                                                       FontWeight="SemiBold"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="{StaticResource FlacConversionColSourceHeader}"
+                                                    SortMemberPath="FileName"
+                                                    Width="{StaticResource FlacConversionColSourceWidth}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:FlacConversionItemViewModel">
+                                        <TextBlock Text="{Binding FileName}"
+                                                   ToolTip.Tip="{Binding SourceFilePath}"
+                                                   Foreground="{DynamicResource TextColor}"
+                                                   FontSize="{DynamicResource BodyFontSize}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="{DynamicResource CompactButtonPadding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="{StaticResource FlacConversionColOutputNameHeader}"
+                                                Binding="{Binding OutputFileNameDisplay}"
+                                                Width="{StaticResource FlacConversionColOutputNameWidth}"/>
+
+                            <DataGridTextColumn Header="{StaticResource FlacConversionColOutputDirHeader}"
+                                                Binding="{Binding OutputDirectoryDisplay}"
+                                                Width="{StaticResource FlacConversionColOutputDirWidth}"/>
+
+                            <DataGridTemplateColumn Header="{StaticResource FlacConversionColStatusHeader}"
+                                                    SortMemberPath="StatusDisplay"
+                                                    Width="{StaticResource FlacConversionColStatusWidth}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:FlacConversionItemViewModel">
+                                        <TextBlock Text="{Binding StatusDisplay}"
+                                                   ToolTip.Tip="{Binding DetailToolTip}"
+                                                   Classes="conv-status"
+                                                   Classes.converted="{Binding IsConverted}"
+                                                   Classes.warning="{Binding IsWarning}"
+                                                   Classes.error="{Binding IsError}"
+                                                   Margin="{DynamicResource CompactButtonPadding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="{StaticResource FlacConversionColRemoveHeader}"
+                                                    CanUserSort="False"
+                                                    CanUserResize="False"
+                                                    Width="{StaticResource FlacConversionColActionWidth}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:FlacConversionItemViewModel">
+                                        <Button Content="{DynamicResource FlacConversionRemoveRowButtonText}"
+                                                Command="{Binding RemoveCommand}"
+                                                ToolTip.Tip="{DynamicResource FlacConversionRemoveRowToolTip}"
+                                                Width="{DynamicResource FlacConversionRowRemoveButtonWidth}"
+                                                Padding="{DynamicResource InlineClearButtonPadding}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                HorizontalContentAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Classes="conv-drop-overlay"
+                            Background="{DynamicResource DropTargetOverlayBackgroundColor}"
+                            BorderBrush="{DynamicResource DropTargetBorderColor}"
+                            BorderThickness="{DynamicResource DropHighlightBorderThickness}"
+                            CornerRadius="{DynamicResource DefaultCornerRadius}"
+                            IsHitTestVisible="False">
+                        <Border Background="{DynamicResource CardBackgroundColor}"
+                                BorderBrush="{DynamicResource DropTargetBorderColor}"
+                                BorderThickness="{DynamicResource ThinBorderThickness}"
+                                CornerRadius="{DynamicResource DefaultCornerRadius}"
+                                Padding="{DynamicResource TrackListDropOverlayBadgePadding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource FlacConversionDropOverlayText}"
+                                       Foreground="{DynamicResource TextColor}"
+                                       FontSize="{DynamicResource PlaceholderFontSize}"
+                                       FontWeight="SemiBold"/>
+                        </Border>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 5. フッター（一覧自動追加チェックボックス・閉じる） -->
+        <Grid Grid.Row="4"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="{DynamicResource DetailItemSpacing}">
+            <CheckBox Grid.Column="0"
+                      Content="{DynamicResource FlacConversionAutoAppendCheckBoxText}"
+                      IsChecked="{Binding AutoAppendToTrackList, Mode=TwoWay}"
+                      IsEnabled="{Binding CanEditOptions}"
+                      ToolTip.Tip="{DynamicResource FlacConversionAutoAppendToolTip}"
+                      FontSize="{DynamicResource LabelFontSize}"
+                      Foreground="{DynamicResource SecondaryTextColor}"
+                      VerticalAlignment="Center"/>
+            <Button Grid.Column="1"
+                    Content="{DynamicResource FlacConversionCloseButtonText}"
+                    Command="{Binding CloseCommand}"
+                    Padding="{DynamicResource UnsavedDialogButtonPadding}"/>
+        </Grid>
+    </Grid>
+</Window>

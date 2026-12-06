@@ -570,6 +570,7 @@ public partial class MainWindowViewModel : ViewModelBase, IWindowCloseGuard, ITr
         ClearSelectedReplayGainCommand.NotifyCanExecuteChanged();
         ClearAllReplayGainCommand.NotifyCanExecuteChanged();
         OpenFilenameFormatReplaceCommand.NotifyCanExecuteChanged();
+        OpenFlacConversionCommand.NotifyCanExecuteChanged();
 
         SearchReplace.NotifyCommandStates();
         BulkTagEditor.NotifyCommandStates();

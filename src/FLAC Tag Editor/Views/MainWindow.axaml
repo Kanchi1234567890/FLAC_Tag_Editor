@@ -141,6 +141,9 @@
                             </MenuFlyout>
                         </SplitButton.Flyout>
                     </SplitButton>
+                    <Button Content="{DynamicResource FlacConversionButtonText}"
+                            Command="{Binding OpenFlacConversionCommand}"
+                            ToolTip.Tip="{DynamicResource FlacConversionButtonToolTip}"/>
                     <Button Content="{DynamicResource ColumnsButtonText}"
                             ToolTip.Tip="{DynamicResource ColumnsButtonToolTip}">
                         <Button.Flyout>
@@ -642,10 +645,10 @@
                                IsVisible="{Binding IsFilterEmpty}"
                                Foreground="{DynamicResource SecondaryTextColor}"
                                FontSize="{DynamicResource PlaceholderFontSize}"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center"
-                              TextAlignment="Center"
-                              IsHitTestVisible="False"/>
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               IsHitTestVisible="False"/>
 
                     <!-- ファイル／フォルダ D&D ハイライトオーバーレイ -->
                     <Border Classes="track-list-drop-overlay"

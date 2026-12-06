@@ -30,4 +30,10 @@ public interface IDialogService
     /// タグを用いたファイル名の一括置換ダイアログをモーダル表示し、適用確定時は変更エントリ一覧、キャンセル時は null を返す。
     /// </summary>
     Task<FilenameFormatDialogResult?> ShowFilenameFormatReplaceAsync(FilenameFormatDialogContext context);
+
+    /// <summary>
+    /// 非FLAC音声・動画ファイルの FLAC 変換ダイアログをモーダル表示し、
+    /// 変換が実行された場合は結果（追加対象の <c>.flac</c> パス一覧・件数サマリ）を、未実行時は null を返す。
+    /// </summary>
+    Task<FlacConversionDialogResult?> ShowFlacConversionAsync(FlacConversionDialogContext context);
 }

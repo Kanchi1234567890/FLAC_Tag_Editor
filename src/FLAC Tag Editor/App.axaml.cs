@@ -53,7 +53,10 @@ public partial class App : Application
         services.AddSingleton<ICustomTagDefinitionService, CustomTagDefinitionService>();
         services.AddSingleton<IFilenameFormatPresetService, FilenameFormatPresetService>();
         services.AddSingleton<IAudioPlayerService, AudioPlayerService>();
+        services.AddSingleton<IFfmpegProcessService, FfmpegProcessService>();
         services.AddSingleton<IReplayGainService, ReplayGainService>();
+        services.AddSingleton<IFileDeletionService, FileDeletionService>();
+        services.AddSingleton<IFlacConversionService, FlacConversionService>();
 
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();

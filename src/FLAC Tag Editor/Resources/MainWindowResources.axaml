@@ -181,6 +181,8 @@
     <x:String x:Key="FilenameFormatButtonText">ファイル名書式</x:String>
     <x:String x:Key="FilenameFormatButtonToolTip">標準タグ・独自タグと任意の文字列を組み合わせてファイル名を一括置換します</x:String>
     <x:String x:Key="FilenameFormatContextMenuText">タグからファイル名を一括置換...</x:String>
+    <x:String x:Key="FlacConversionButtonText">FLAC変換</x:String>
+    <x:String x:Key="FlacConversionButtonToolTip">非FLAC音声・動画ファイル（WAV/MP3/AAC/M4A/Opus/MP4/MKV 等）を FFmpeg で FLAC へ一括変換します</x:String>
 
     <!-- Search & Replace UI Labels -->
     <x:String x:Key="SearchReplaceToolTip">ファイル名・タグの検索および一括置換バーを表示 (Ctrl+F / Ctrl+H)</x:String>

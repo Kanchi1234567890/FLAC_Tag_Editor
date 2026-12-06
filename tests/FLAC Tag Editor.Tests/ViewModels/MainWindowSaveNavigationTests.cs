@@ -286,6 +286,7 @@ public sealed class MainWindowSaveNavigationTests
     {
         public Task<string?> OpenFolderAsync(string title) => Task.FromResult<string?>(folderPath);
         public Task<IReadOnlyList<string>> OpenFlacFilesAsync(string title) => Task.FromResult<IReadOnlyList<string>>([]);
+        public Task<IReadOnlyList<string>> OpenConvertibleMediaFilesAsync(string title) => Task.FromResult<IReadOnlyList<string>>([]);
         public Task<string?> OpenImageFileAsync(string title) => Task.FromResult<string?>(null);
         public Task<IReadOnlyList<string>> OpenImageFilesAsync(string title) => Task.FromResult<IReadOnlyList<string>>([]);
         public Task<string?> OpenFfmpegExecutableAsync(string title) => Task.FromResult<string?>(null);
@@ -306,6 +307,9 @@ public sealed class MainWindowSaveNavigationTests
 
         public Task<FilenameFormatDialogResult?> ShowFilenameFormatReplaceAsync(FilenameFormatDialogContext context) =>
             Task.FromResult<FilenameFormatDialogResult?>(null);
+
+        public Task<FlacConversionDialogResult?> ShowFlacConversionAsync(FlacConversionDialogContext context) =>
+            Task.FromResult<FlacConversionDialogResult?>(null);
     }
 
     private sealed class FakeArtworkService : IArtworkService

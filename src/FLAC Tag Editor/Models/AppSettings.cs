@@ -14,6 +14,7 @@ public sealed class AppSettings
     public DetailPaneSettings DetailPane { get; set; } = new();
     public AudioPlayerSettings AudioPlayer { get; set; } = new();
     public ReplayGainSettings ReplayGain { get; set; } = new();
+    public FlacConversionSettings FlacConversion { get; set; } = FlacConversionSettings.CreateDefault();
 
     /// <summary>
     /// 既定値で初期化された <see cref="AppSettings"/> を生成する。
@@ -26,7 +27,8 @@ public sealed class AppSettings
             TrackGrid = TrackGridSettings.CreateDefault(),
             DetailPane = DetailPaneSettings.CreateDefault(),
             AudioPlayer = AudioPlayerSettings.CreateDefault(),
-            ReplayGain = ReplayGainSettings.CreateDefault()
+            ReplayGain = ReplayGainSettings.CreateDefault(),
+            FlacConversion = FlacConversionSettings.CreateDefault()
         };
     }
 }
@@ -79,7 +81,7 @@ public sealed class MainWindowSettings
 }
 
 /// <summary>
-/// ReplayGain 計算（FFmpeg 連携）の永続化設定モデル。
+/// ReplayGain 計算および FLAC 変換で共有する FFmpeg 実行ファイル設定モデル。
 /// </summary>
 public sealed class ReplayGainSettings
 {
@@ -95,6 +97,78 @@ public sealed class ReplayGainSettings
             FfmpegPath = string.Empty
         };
     }
+}
+
+/// <summary>
+/// 非FLAC音声・動画の FLAC 変換ダイアログ用の永続化設定モデル。
+/// 誤削除防止のため、「元ファイルを削除する」の ON/OFF 状態自体は永続化せず（常に OFF で起動）、
+/// 削除方式（ごみ箱／完全削除）および変換オプションのみを記憶する。
+/// </summary>
+public sealed class FlacConversionSettings
+{
+    public int CompressionLevel { get; set; } = FlacConversionRules.DefaultCompressionLevel;
+    public string BitDepthMode { get; set; } = nameof(FlacConversionBitDepthMode.Auto);
+    public string SampleRateMode { get; set; } = nameof(FlacConversionSampleRateMode.Original);
+    public string OutputDirectoryMode { get; set; } = nameof(FlacConversionOutputDirectoryMode.SameAsSource);
+    public string CustomOutputDirectory { get; set; } = string.Empty;
+    public bool PreserveSubfolderStructure { get; set; } = true;
+    public string ConflictMode { get; set; } = nameof(FlacConversionConflictMode.Skip);
+    public bool PreserveMetadata { get; set; } = true;
+    public bool PreserveArtwork { get; set; } = true;
+    public int MaxParallelism { get; set; }
+    public bool ApplyReplayGain { get; set; }
+    public string ReplayGainMode { get; set; } = nameof(ReplayGainCalculationMode.TrackAndAlbum);
+    public string ReplayGainAlbumGrouping { get; set; } = nameof(ReplayGainAlbumGroupingMode.ByAlbumTag);
+    public string SourceDeletionMode { get; set; } = nameof(FlacSourceDeletionMode.RecycleBin);
+    public bool AutoAppendToTrackList { get; set; } = true;
+
+    public static FlacConversionSettings CreateDefault()
+    {
+        return new FlacConversionSettings();
+    }
+
+    public FlacConversionBitDepthMode GetParsedBitDepthMode() =>
+        Enum.TryParse<FlacConversionBitDepthMode>(BitDepthMode, ignoreCase: true, out var parsed)
+            ? parsed
+            : FlacConversionBitDepthMode.Auto;
+
+    public FlacConversionSampleRateMode GetParsedSampleRateMode() =>
+        Enum.TryParse<FlacConversionSampleRateMode>(SampleRateMode, ignoreCase: true, out var parsed)
+            ? parsed
+            : FlacConversionSampleRateMode.Original;
+
+    public FlacConversionOutputDirectoryMode GetParsedOutputDirectoryMode() =>
+        Enum.TryParse<FlacConversionOutputDirectoryMode>(OutputDirectoryMode, ignoreCase: true, out var parsed)
+            ? parsed
+            : FlacConversionOutputDirectoryMode.SameAsSource;
+
+    public FlacConversionConflictMode GetParsedConflictMode() =>
+        Enum.TryParse<FlacConversionConflictMode>(ConflictMode, ignoreCase: true, out var parsed)
+            ? parsed
+            : FlacConversionConflictMode.Skip;
+
+    public ReplayGainCalculationMode GetParsedReplayGainMode() =>
+        Enum.TryParse<ReplayGainCalculationMode>(ReplayGainMode, ignoreCase: true, out var parsed)
+            ? parsed
+            : ReplayGainCalculationMode.TrackAndAlbum;
+
+    public ReplayGainAlbumGroupingMode GetParsedReplayGainAlbumGrouping() =>
+        Enum.TryParse<ReplayGainAlbumGroupingMode>(ReplayGainAlbumGrouping, ignoreCase: true, out var parsed)
+            ? parsed
+            : ReplayGainAlbumGroupingMode.ByAlbumTag;
+
+    public FlacSourceDeletionMode GetParsedSourceDeletionMode() =>
+        Enum.TryParse<FlacSourceDeletionMode>(SourceDeletionMode, ignoreCase: true, out var parsed)
+            ? parsed
+            : FlacSourceDeletionMode.RecycleBin;
+
+    public int GetNormalizedCompressionLevel() =>
+        FlacConversionRules.ClampCompressionLevel(CompressionLevel);
+
+    public int GetNormalizedMaxParallelism() =>
+        MaxParallelism <= 0
+            ? 0
+            : FlacConversionRules.ResolveParallelism(MaxParallelism);
 }
 
 /// <summary>

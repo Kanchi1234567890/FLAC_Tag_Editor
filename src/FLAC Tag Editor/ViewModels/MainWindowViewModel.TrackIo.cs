@@ -33,7 +33,7 @@ public partial class MainWindowViewModel
     }
 
     /// <summary>
-    /// 直近のドロップ操作で検出された非FLAC変換対象メディア項目一覧（Step 8-3B での変換ダイアログ連携および検証用）。
+    /// 直近のドロップ操作で検出された非FLAC変換対象メディア項目一覧。
     /// </summary>
     public IReadOnlyList<ConvertibleMediaItem> LastDroppedConvertibleItems { get; private set; } = [];
 
@@ -682,25 +682,20 @@ public partial class MainWindowViewModel
     }
 
     /// <summary>
-    /// ドロップされた非FLACの変換対象メディア群を処理する。
-    /// Step 8-2 時点ではステータスバーへ通知し、Step 8-3B でFLAC変換ダイアログ起動へ接続する。
+    /// ドロップされた非FLACの変換対象メディア群を FLAC 変換ダイアログへ引き渡し、変換完了時は自動追加する。
     /// </summary>
-    private Task HandleDroppedConvertibleMediaAsync(
+    private async Task HandleDroppedConvertibleMediaAsync(
         IReadOnlyList<ConvertibleMediaItem> convertibleItems,
         bool hadFlacFiles)
     {
         LastDroppedConvertibleItems = convertibleItems;
+        var previousStatusMessage = StatusMessage;
 
-        if (hadFlacFiles)
-        {
-            StatusMessage = $"{StatusMessage}（非FLACの音声・動画 {convertibleItems.Count} 件はスキップしました）";
-        }
-        else
-        {
-            StatusMessage = $"追加対象のFLACファイルはありません（非FLACの音声・動画ファイル {convertibleItems.Count} 件を検出）";
-        }
-
-        return Task.CompletedTask;
+        await OpenFlacConversionCoreAsync(
+            initialItems: convertibleItems,
+            launchedFromDrop: true,
+            hadFlacFilesFromDrop: hadFlacFiles,
+            previousDropStatusMessage: previousStatusMessage);
     }
 
     private void ClearTracks()
@@ -718,6 +713,7 @@ public partial class MainWindowViewModel
 
         Tracks.Clear();
         DirtyTrackCount = 0;
+        OnPropertyChanged(nameof(HasTracks));
         OnPropertyChanged(nameof(HasDisplayedTracks));
         OnPropertyChanged(nameof(IsFilterEmpty));
         OnPropertyChanged(nameof(TrackCountText));

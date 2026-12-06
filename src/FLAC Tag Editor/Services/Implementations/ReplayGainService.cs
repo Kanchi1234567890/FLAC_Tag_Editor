@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -10,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FLAC_Tag_Editor.Models;
 using FLAC_Tag_Editor.Services.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FLAC_Tag_Editor.Services.Implementations;
 
@@ -18,10 +18,6 @@ namespace FLAC_Tag_Editor.Services.Implementations;
 /// </summary>
 public sealed partial class ReplayGainService : IReplayGainService
 {
-    private const string FfmpegExecutableName = "ffmpeg.exe";
-    private const string FfmpegSubFolderName = "ffmpeg";
-    private const string FfmpegBinSubFolderName = "bin";
-    private const int ValidationTimeoutMilliseconds = 5000;
     private const int FallbackSampleRateHz = 48000;
     private const int MinTracksForAlbumConcat = 2;
     private const int InlineFilterComplexMaxLength = 4000;
@@ -33,78 +29,30 @@ public sealed partial class ReplayGainService : IReplayGainService
 
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
+    private readonly IFfmpegProcessService _ffmpegProcessService;
+
+    public ReplayGainService()
+        : this(new FfmpegProcessService())
+    {
+    }
+
+    [ActivatorUtilitiesConstructor]
+    public ReplayGainService(IFfmpegProcessService ffmpegProcessService)
+    {
+        _ffmpegProcessService = ffmpegProcessService ?? throw new ArgumentNullException(nameof(ffmpegProcessService));
+    }
+
     [GeneratedRegex(@"track_gain\s*=\s*([+-]?\d+(?:\.\d+)?)\s*dB", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TrackGainRegex();
 
     [GeneratedRegex(@"track_peak\s*=\s*(\d+(?:\.\d+)?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TrackPeakRegex();
 
-    public async Task<FfmpegValidationResult> ValidateFfmpegAsync(
+    public Task<FfmpegValidationResult> ValidateFfmpegAsync(
         string? configuredPath,
         CancellationToken cancellationToken = default)
     {
-        var resolution = ResolveFfmpegPath(configuredPath);
-        if (!resolution.Found || string.IsNullOrWhiteSpace(resolution.ResolvedPath))
-        {
-            return new FfmpegValidationResult(
-                IsAvailable: false,
-                ResolvedPath: null,
-                VersionText: null,
-                ErrorMessage: resolution.ErrorMessage,
-                IsAutoDetected: resolution.IsAutoDetected);
-        }
-
-        try
-        {
-            var processResult = await RunFfmpegAsync(
-                resolution.ResolvedPath,
-                ["-version"],
-                cancellationToken,
-                ValidationTimeoutMilliseconds).ConfigureAwait(false);
-
-            if (processResult.ExitCode != 0)
-            {
-                return new FfmpegValidationResult(
-                    IsAvailable: false,
-                    ResolvedPath: resolution.ResolvedPath,
-                    VersionText: null,
-                    ErrorMessage: $"FFmpeg の実行確認に失敗しました（終了コード: {processResult.ExitCode}）。",
-                    IsAutoDetected: resolution.IsAutoDetected);
-            }
-
-            var firstLine = ExtractFirstNonEmptyLine(processResult.StandardOutput)
-                            ?? ExtractFirstNonEmptyLine(processResult.StandardError)
-                            ?? "FFmpeg 検出済み";
-
-            return new FfmpegValidationResult(
-                IsAvailable: true,
-                ResolvedPath: resolution.ResolvedPath,
-                VersionText: firstLine,
-                ErrorMessage: null,
-                IsAutoDetected: resolution.IsAutoDetected);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (OperationCanceledException)
-        {
-            return new FfmpegValidationResult(
-                IsAvailable: false,
-                ResolvedPath: resolution.ResolvedPath,
-                VersionText: null,
-                ErrorMessage: "FFmpeg のバージョン確認がタイムアウトしました。",
-                IsAutoDetected: resolution.IsAutoDetected);
-        }
-        catch (Exception ex)
-        {
-            return new FfmpegValidationResult(
-                IsAvailable: false,
-                ResolvedPath: resolution.ResolvedPath,
-                VersionText: null,
-                ErrorMessage: $"FFmpeg の起動に失敗しました: {ex.Message}",
-                IsAutoDetected: resolution.IsAutoDetected);
-        }
+        return _ffmpegProcessService.ValidateFfmpegAsync(configuredPath, cancellationToken);
     }
 
     public async Task<ReplayGainBatchResult> CalculateAsync(
@@ -128,7 +76,7 @@ public sealed partial class ReplayGainService : IReplayGainService
             string.Empty,
             "FFmpeg を確認中..."));
 
-        var validation = await ValidateFfmpegAsync(options.FfmpegPath, cancellationToken).ConfigureAwait(false);
+        var validation = await _ffmpegProcessService.ValidateFfmpegAsync(options.FfmpegPath, cancellationToken).ConfigureAwait(false);
         if (!validation.IsAvailable || string.IsNullOrWhiteSpace(validation.ResolvedPath))
         {
             throw new InvalidOperationException(
@@ -311,7 +259,7 @@ public sealed partial class ReplayGainService : IReplayGainService
             FailedCount: failedCount);
     }
 
-    private static async Task<TrackAnalysisState> AnalyzeSingleTrackAsync(
+    private async Task<TrackAnalysisState> AnalyzeSingleTrackAsync(
         string ffmpegPath,
         ReplayGainTrackInput track,
         CancellationToken cancellationToken)
@@ -338,7 +286,7 @@ public sealed partial class ReplayGainService : IReplayGainService
                 NullOutputTarget
             };
 
-            var processResult = await RunFfmpegAsync(ffmpegPath, arguments, cancellationToken).ConfigureAwait(false);
+            var processResult = await _ffmpegProcessService.RunAsync(ffmpegPath, arguments, cancellationToken).ConfigureAwait(false);
             if (TryParseReplayGainOutput(processResult.StandardError, processResult.StandardOutput, out var gainDb, out var peak))
             {
                 return TrackAnalysisState.Success(gainDb, peak);
@@ -357,7 +305,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         }
     }
 
-    private static async Task<AlbumAnalysisOutcome> AnalyzeAlbumGainAsync(
+    private async Task<AlbumAnalysisOutcome> AnalyzeAlbumGainAsync(
         string ffmpegPath,
         IReadOnlyList<ReplayGainTrackInput> groupTracks,
         CancellationToken cancellationToken)
@@ -401,7 +349,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         return true;
     }
 
-    private static async Task<AlbumAnalysisOutcome> RunAlbumConcatDemuxerAsync(
+    private async Task<AlbumAnalysisOutcome> RunAlbumConcatDemuxerAsync(
         string ffmpegPath,
         IReadOnlyList<ReplayGainTrackInput> tracks,
         CancellationToken cancellationToken)
@@ -437,7 +385,7 @@ public sealed partial class ReplayGainService : IReplayGainService
                 NullOutputTarget
             };
 
-            var processResult = await RunFfmpegAsync(ffmpegPath, arguments, cancellationToken).ConfigureAwait(false);
+            var processResult = await _ffmpegProcessService.RunAsync(ffmpegPath, arguments, cancellationToken).ConfigureAwait(false);
             if (TryParseReplayGainOutput(processResult.StandardError, processResult.StandardOutput, out var gainDb, out _))
             {
                 return AlbumAnalysisOutcome.Success(gainDb);
@@ -460,7 +408,7 @@ public sealed partial class ReplayGainService : IReplayGainService
         }
     }
 
-    private static async Task<AlbumAnalysisOutcome> RunAlbumFilterComplexAsync(
+    private async Task<AlbumAnalysisOutcome> RunAlbumFilterComplexAsync(
         string ffmpegPath,
         IReadOnlyList<ReplayGainTrackInput> tracks,
         CancellationToken cancellationToken)
@@ -532,7 +480,7 @@ public sealed partial class ReplayGainService : IReplayGainService
             arguments.Add("null");
             arguments.Add(NullOutputTarget);
 
-            var processResult = await RunFfmpegAsync(ffmpegPath, arguments, cancellationToken).ConfigureAwait(false);
+            var processResult = await _ffmpegProcessService.RunAsync(ffmpegPath, arguments, cancellationToken).ConfigureAwait(false);
             if (TryParseReplayGainOutput(processResult.StandardError, processResult.StandardOutput, out var gainDb, out _))
             {
                 return AlbumAnalysisOutcome.Success(gainDb);
@@ -627,143 +575,6 @@ public sealed partial class ReplayGainService : IReplayGainService
         return ($"dir:{normalizedDir}", label);
     }
 
-    private static FfmpegPathResolution ResolveFfmpegPath(string? configuredPath)
-    {
-        var trimmed = TrimSurroundingQuotes(configuredPath);
-        if (!string.IsNullOrWhiteSpace(trimmed))
-        {
-            var candidate = Directory.Exists(trimmed)
-                ? Path.Combine(trimmed, FfmpegExecutableName)
-                : trimmed;
-
-            if (File.Exists(candidate))
-            {
-                return new FfmpegPathResolution(true, Path.GetFullPath(candidate), IsAutoDetected: false, null);
-            }
-
-            return new FfmpegPathResolution(
-                Found: false,
-                ResolvedPath: null,
-                IsAutoDetected: false,
-                ErrorMessage: $"指定されたパスに FFmpeg が見つかりません: {candidate}");
-        }
-
-        // 自動検出 1: アプリ実行フォルダ配下
-        var baseDir = AppContext.BaseDirectory;
-        var localCandidates = new[]
-        {
-            Path.Combine(baseDir, FfmpegExecutableName),
-            Path.Combine(baseDir, FfmpegSubFolderName, FfmpegExecutableName),
-            Path.Combine(baseDir, FfmpegSubFolderName, FfmpegBinSubFolderName, FfmpegExecutableName)
-        };
-
-        foreach (var localCandidate in localCandidates)
-        {
-            if (File.Exists(localCandidate))
-            {
-                return new FfmpegPathResolution(true, Path.GetFullPath(localCandidate), IsAutoDetected: true, null);
-            }
-        }
-
-        // 自動検出 2: 環境変数 PATH
-        var pathEnv = Environment.GetEnvironmentVariable("PATH");
-        if (!string.IsNullOrWhiteSpace(pathEnv))
-        {
-            foreach (var rawDir in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-            {
-                var dir = TrimSurroundingQuotes(rawDir);
-                if (string.IsNullOrWhiteSpace(dir))
-                {
-                    continue;
-                }
-
-                try
-                {
-                    var candidate = Path.Combine(dir, FfmpegExecutableName);
-                    if (File.Exists(candidate))
-                    {
-                        return new FfmpegPathResolution(true, Path.GetFullPath(candidate), IsAutoDetected: true, null);
-                    }
-                }
-                catch
-                {
-                    // 無効な PATH エントリは無視
-                }
-            }
-        }
-
-        return new FfmpegPathResolution(
-            Found: false,
-            ResolvedPath: null,
-            IsAutoDetected: true,
-            ErrorMessage: "FFmpeg (ffmpeg.exe) が環境変数 PATH またはアプリフォルダ内に見つかりません。「参照...」から ffmpeg.exe を指定してください。");
-    }
-
-    private static async Task<ProcessExecutionResult> RunFfmpegAsync(
-        string ffmpegPath,
-        IReadOnlyList<string> arguments,
-        CancellationToken cancellationToken,
-        int? timeoutMilliseconds = null)
-    {
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = ffmpegPath,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8
-        };
-
-        foreach (var arg in arguments)
-        {
-            startInfo.ArgumentList.Add(arg);
-        }
-
-        using var process = new Process { StartInfo = startInfo };
-        if (!process.Start())
-        {
-            throw new InvalidOperationException("FFmpeg プロセスを開始できませんでした。");
-        }
-
-        using var timeoutCts = timeoutMilliseconds.HasValue
-            ? new CancellationTokenSource(timeoutMilliseconds.Value)
-            : null;
-        using var linkedCts = timeoutCts is not null
-            ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token)
-            : null;
-        var effectiveToken = linkedCts?.Token ?? cancellationToken;
-
-        var stdoutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
-        var stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
-
-        await using var killRegistration = effectiveToken.Register(() => TryKillProcessTree(process));
-
-        try
-        {
-            await process.WaitForExitAsync(effectiveToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            TryKillProcessTree(process);
-            try
-            {
-                await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
-            }
-            catch
-            {
-                // 強制終了に伴うストリーム終了例外は無視
-            }
-
-            throw;
-        }
-
-        var standardOutput = await stdoutTask.ConfigureAwait(false);
-        var standardError = await stderrTask.ConfigureAwait(false);
-        return new ProcessExecutionResult(process.ExitCode, standardOutput, standardError);
-    }
-
     internal static bool TryParseReplayGainOutput(
         string standardError,
         string standardOutput,
@@ -842,51 +653,6 @@ public sealed partial class ReplayGainService : IReplayGainService
         }
     }
 
-    private static void TryKillProcessTree(Process process)
-    {
-        try
-        {
-            if (!process.HasExited)
-            {
-                process.Kill(entireProcessTree: true);
-            }
-        }
-        catch
-        {
-            // プロセス終了済み・アクセス競合時は無視
-        }
-    }
-
-    private static string TrimSurroundingQuotes(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            return string.Empty;
-        }
-
-        return raw.Trim().Trim('"').Trim();
-    }
-
-    private static string? ExtractFirstNonEmptyLine(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        using var reader = new StringReader(text);
-        while (reader.ReadLine() is { } line)
-        {
-            var trimmed = line.Trim();
-            if (trimmed.Length > 0)
-            {
-                return trimmed;
-            }
-        }
-
-        return null;
-    }
-
     internal static string ExtractErrorDetail(string standardError, int exitCode)
     {
         if (!string.IsNullOrWhiteSpace(standardError))
@@ -943,15 +709,4 @@ public sealed partial class ReplayGainService : IReplayGainService
         public static AlbumAnalysisOutcome Success(double gainDb) => new(true, gainDb, null);
         public static AlbumAnalysisOutcome Failed(string errorMessage) => new(false, null, errorMessage);
     }
-
-    private sealed record FfmpegPathResolution(
-        bool Found,
-        string? ResolvedPath,
-        bool IsAutoDetected,
-        string? ErrorMessage);
-
-    private sealed record ProcessExecutionResult(
-        int ExitCode,
-        string StandardOutput,
-        string StandardError);
 }
