@@ -8,6 +8,7 @@
         mc:Ignorable="d" d:DesignWidth="860" d:DesignHeight="660"
         x:Class="FLAC_Tag_Editor.Views.FilenameFormatDialog"
         x:DataType="vm:FilenameFormatDialogViewModel"
+        Classes="modal-dialog"
         Icon="/Assets/FLAC Tag Editor.ico"
         Title="{DynamicResource FilenameFormatDialogTitle}"
         Width="{DynamicResource FilenameFormatDialogWidth}"
@@ -16,9 +17,7 @@
         MinHeight="{DynamicResource FilenameFormatDialogMinHeight}"
         CanResize="True"
         ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource DetailPaneBackgroundColor}"
-        BorderBrush="{DynamicResource MainWindowBorderColor}">
+        WindowStartupLocation="CenterOwner">
 
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}"/>
@@ -201,10 +200,7 @@
                 </Grid>
 
                 <!-- セグメントチップ構成領域 -->
-                <Border Background="{DynamicResource MainWindowBackgroundColor}"
-                        BorderBrush="{DynamicResource MainWindowBorderColor}"
-                        BorderThickness="{DynamicResource ThinBorderThickness}"
-                        CornerRadius="{DynamicResource DefaultCornerRadius}"
+                <Border Classes="dialog-recessed"
                         Padding="{DynamicResource CustomTagCardPadding}"
                         MinHeight="{DynamicResource FilenameFormatSegmentsMinHeight}">
                     <Grid ColumnDefinitions="*,Auto"
@@ -421,15 +417,11 @@
         </Border>
 
         <!-- 4. 変更プレビュー一覧 -->
-        <Border Grid.Row="3"
-                Background="{DynamicResource MainWindowBackgroundColor}"
-                BorderBrush="{DynamicResource MainWindowBorderColor}"
-                BorderThickness="{DynamicResource ThinBorderThickness}"
-                CornerRadius="{DynamicResource DefaultCornerRadius}">
+        <Border Grid.Row="3" Classes="dialog-recessed">
             <Grid RowDefinitions="Auto,*">
                 <Border Grid.Row="0"
                         Background="{DynamicResource SearchPreviewHeaderBackgroundColor}"
-                        BorderBrush="{DynamicResource MainWindowBorderColor}"
+                        BorderBrush="{DynamicResource DialogRecessedBorderColor}"
                         BorderThickness="{DynamicResource BottomBorderThickness}"
                         Padding="{DynamicResource SearchPreviewHeaderPadding}">
                     <Grid ColumnDefinitions="Auto,*">

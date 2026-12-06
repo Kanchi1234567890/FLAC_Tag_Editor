@@ -6,15 +6,14 @@
         mc:Ignorable="d" d:DesignWidth="460" d:DesignHeight="200"
         x:Class="FLAC_Tag_Editor.Views.UnsavedChangesDialog"
         x:DataType="vm:UnsavedChangesDialogViewModel"
+        Classes="modal-dialog"
         Icon="/Assets/FLAC Tag Editor.ico"
         Title="{Binding Title}"
         Width="{DynamicResource UnsavedDialogWidth}"
         SizeToContent="Height"
         CanResize="False"
         ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource DetailPaneBackgroundColor}"
-        BorderBrush="{DynamicResource MainWindowBorderColor}">
+        WindowStartupLocation="CenterOwner">
 
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}"/>

@@ -89,6 +89,13 @@
     <SolidColorBrush x:Key="BulkClearedFieldBorderColor" Color="#FFE58A9B"/>
     <SolidColorBrush x:Key="BulkClearedBadgeForegroundColor" Color="#FFE58A9B"/>
 
+    <!-- Modal Dialog Surface & Card Hierarchy Colors -->
+    <SolidColorBrush x:Key="DialogWindowBackgroundColor" Color="#FF2A2D34"/>
+    <SolidColorBrush x:Key="DialogWindowBorderColor" Color="#FF454B58"/>
+    <SolidColorBrush x:Key="DialogCardBackgroundColor" Color="#FF323640"/>
+    <SolidColorBrush x:Key="DialogCardBorderColor" Color="#FF454B58"/>
+    <SolidColorBrush x:Key="DialogRecessedBorderColor" Color="#FF3A3F4B"/>
+
     <!-- Dialog Specific Badge & Chip Colors -->
     <SolidColorBrush x:Key="ReplayGainReadyBadgeBackgroundColor" Color="#3381C784"/>
     <SolidColorBrush x:Key="ReplayGainErrorBadgeBackgroundColor" Color="#33FF6B6B"/>

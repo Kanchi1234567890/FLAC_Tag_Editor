@@ -7,6 +7,7 @@
         mc:Ignorable="d" d:DesignWidth="680" d:DesignHeight="480"
         x:Class="FLAC_Tag_Editor.Views.CustomTagManagerDialog"
         x:DataType="vm:CustomTagManagerDialogViewModel"
+        Classes="modal-dialog"
         Icon="/Assets/FLAC Tag Editor.ico"
         Title="{DynamicResource CustomTagManagerDialogTitle}"
         Width="{DynamicResource CustomTagManagerDialogWidth}"
@@ -15,9 +16,7 @@
         MinHeight="{DynamicResource CustomTagManagerDialogMinHeight}"
         CanResize="True"
         ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource DetailPaneBackgroundColor}"
-        BorderBrush="{DynamicResource MainWindowBorderColor}">
+        WindowStartupLocation="CenterOwner">
 
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}"/>
@@ -85,10 +84,7 @@
 
         <!-- 定義リスト領域 -->
         <Border Grid.Row="2"
-                Background="{DynamicResource MainWindowBackgroundColor}"
-                BorderBrush="{DynamicResource MainWindowBorderColor}"
-                BorderThickness="{DynamicResource ThinBorderThickness}"
-                CornerRadius="{DynamicResource DefaultCornerRadius}"
+                Classes="dialog-recessed"
                 Padding="{DynamicResource CustomTagCardPadding}">
             <Grid>
                 <TextBlock Text="{DynamicResource CustomTagManagerEmptyText}"
@@ -106,8 +102,8 @@
                     <ItemsControl ItemsSource="{Binding Items}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:CustomTagDefinitionRowViewModel">
-                                <Border Background="{DynamicResource CardBackgroundColor}"
-                                        BorderBrush="{DynamicResource MainWindowBorderColor}"
+                                <Border Background="{DynamicResource DialogCardBackgroundColor}"
+                                        BorderBrush="{DynamicResource DialogCardBorderColor}"
                                         BorderThickness="{DynamicResource ThinBorderThickness}"
                                         CornerRadius="{DynamicResource DefaultCornerRadius}"
                                         Padding="{DynamicResource CustomTagManagerRowPadding}"

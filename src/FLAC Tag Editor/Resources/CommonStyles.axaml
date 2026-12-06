@@ -42,13 +42,28 @@
         <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderColor}"/>
     </Style>
 
+    <!-- モーダルダイアログ共通ウィンドウ設定 -->
+    <Style Selector="Window.modal-dialog">
+        <Setter Property="Background" Value="{DynamicResource DialogWindowBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DialogWindowBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+    </Style>
+
     <!-- ダイアログ共通カード枠 -->
     <Style Selector="Border.dialog-card">
-        <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource MainWindowBorderColor}"/>
+        <Setter Property="Background" Value="{DynamicResource DialogCardBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DialogCardBorderColor}"/>
         <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
         <Setter Property="Padding" Value="{DynamicResource ReplayGainCardPadding}"/>
+    </Style>
+
+    <!-- ダイアログ内リスト・プレビュー凹み領域枠 -->
+    <Style Selector="Border.dialog-recessed">
+        <Setter Property="Background" Value="{DynamicResource MainWindowBackgroundColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DialogRecessedBorderColor}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource ThinBorderThickness}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}"/>
     </Style>
 
     <!-- アクションバー共通ボタン寸法（下部アクションバー・右ペイン一括編集バナー共用） -->
