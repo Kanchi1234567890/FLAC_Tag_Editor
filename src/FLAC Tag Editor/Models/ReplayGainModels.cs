@@ -175,7 +175,8 @@ public sealed record ReplayGainBatchResult(
     string ResolvedFfmpegPath,
     int AlbumGroupCount,
     int SucceededCount,
-    int FailedCount);
+    int FailedCount,
+    int TotalSteps = 0);
 
 /// <summary>
 /// ReplayGain 計算ダイアログへ渡す起動コンテキスト。

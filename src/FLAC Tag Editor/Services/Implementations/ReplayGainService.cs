@@ -66,7 +66,7 @@ public sealed partial class ReplayGainService : IReplayGainService
 
         if (tracks.Count == 0)
         {
-            return new ReplayGainBatchResult([], string.Empty, 0, 0, 0);
+            return new ReplayGainBatchResult([], string.Empty, 0, 0, 0, TotalSteps: 0);
         }
 
         progress?.Report(new ReplayGainProgress(
@@ -256,7 +256,8 @@ public sealed partial class ReplayGainService : IReplayGainService
             ResolvedFfmpegPath: ffmpegPath,
             AlbumGroupCount: albumGroups.Count,
             SucceededCount: succeededCount,
-            FailedCount: failedCount);
+            FailedCount: failedCount,
+            TotalSteps: totalSteps);
     }
 
     private async Task<TrackAnalysisState> AnalyzeSingleTrackAsync(

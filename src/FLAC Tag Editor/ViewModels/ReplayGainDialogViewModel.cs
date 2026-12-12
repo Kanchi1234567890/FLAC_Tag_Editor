@@ -23,6 +23,7 @@ public sealed partial class ReplayGainDialogViewModel : ViewModelBase, IWindowCl
     private const string ClearOnlyButtonText = "タグをクリア";
     private const string ClearAndSaveButtonText = "クリアして保存";
     private const string DefaultStatusText = "計算対象とオプションを確認し、「計算開始」をクリックしてください";
+    private const double CompletedProgressPercent = 100.0;
 
     private readonly IReplayGainService? _replayGainService;
     private readonly IFileDialogService? _fileDialogService;
@@ -441,7 +442,10 @@ public sealed partial class ReplayGainDialogViewModel : ViewModelBase, IWindowCl
             OnPropertyChanged(nameof(HasResults));
             SucceededCount = batchResult.SucceededCount;
             FailedCount = batchResult.FailedCount;
-            ProgressPercent = 100.0;
+
+            var resolvedTotalSteps = batchResult.TotalSteps > 0 ? batchResult.TotalSteps : targets.Count;
+            ProgressPercent = CompletedProgressPercent;
+            ProgressCountText = FormatProgressCountText(resolvedTotalSteps, resolvedTotalSteps, CompletedProgressPercent);
 
             ResultSummaryText = mode == ReplayGainCalculationMode.TrackAndAlbum
                 ? $"計算完了: 成功 {batchResult.SucceededCount} 件 / 失敗 {batchResult.FailedCount} 件（アルバム {batchResult.AlbumGroupCount} グループ）"
@@ -477,11 +481,14 @@ public sealed partial class ReplayGainDialogViewModel : ViewModelBase, IWindowCl
         }
 
         ProgressPercent = progress.ProgressPercent;
-        ProgressCountText = progress.TotalSteps > 0
-            ? $"{progress.CompletedSteps} / {progress.TotalSteps} ({progress.ProgressPercent:0}%)"
-            : string.Empty;
+        ProgressCountText = FormatProgressCountText(progress.CompletedSteps, progress.TotalSteps, progress.ProgressPercent);
         CurrentStatusText = progress.StatusText;
     }
+
+    private static string FormatProgressCountText(int completedSteps, int totalSteps, double progressPercent) =>
+        totalSteps > 0
+            ? $"{completedSteps} / {totalSteps} ({progressPercent:0}%)"
+            : string.Empty;
 
     private async Task ValidateFfmpegInternalAsync(bool savePathToSettings)
     {

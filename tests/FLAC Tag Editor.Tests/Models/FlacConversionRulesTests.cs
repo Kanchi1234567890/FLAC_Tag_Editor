@@ -17,6 +17,27 @@ public sealed class FlacConversionRulesTests
         Assert.Equal(expected, FlacConversionRules.ClampCompressionLevel(input));
     }
 
+    [Theory]
+    [InlineData(0, false, false, 0)]
+    [InlineData(3, false, false, 3)]
+    [InlineData(3, true, false, 6)]
+    [InlineData(3, false, true, 6)]
+    [InlineData(3, true, true, 9)]
+    public void CalculateTotalProgressSteps_ComputesExpectedStepCounts(
+        int itemCount,
+        bool applyReplayGain,
+        bool deleteSource,
+        int expectedTotalSteps)
+    {
+        var options = new FlacConversionOptions
+        {
+            ApplyReplayGain = applyReplayGain,
+            DeleteSourceAfterConversion = deleteSource
+        };
+
+        Assert.Equal(expectedTotalSteps, FlacConversionRules.CalculateTotalProgressSteps(itemCount, options));
+    }
+
     [Fact]
     public void ResolveParallelism_AutoAndExplicitModes_RespectBounds()
     {

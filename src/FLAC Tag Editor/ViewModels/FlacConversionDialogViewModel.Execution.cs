@@ -10,6 +10,8 @@ namespace FLAC_Tag_Editor.ViewModels;
 
 public sealed partial class FlacConversionDialogViewModel
 {
+    private const double CompletedProgressPercent = 100.0;
+
     /// <summary>
     /// <c>settings.toml</c> から変換オプションおよび FFmpeg パスを読み込み、FFmpeg の検証を開始する。
     /// 「元ファイルを削除する」は安全のため常に OFF (<c>false</c>) へ初期化される。
@@ -247,7 +249,11 @@ public sealed partial class FlacConversionDialogViewModel
             _sessionFailedCount += batchResult.FailedCount;
             _sessionDeletedSourceCount += batchResult.DeletedSourceCount;
 
-            ProgressPercent = 100.0;
+            var resolvedTotalSteps = batchResult.TotalSteps > 0
+                ? batchResult.TotalSteps
+                : FlacConversionRules.CalculateTotalProgressSteps(inputs.Count, options);
+            ProgressPercent = CompletedProgressPercent;
+            ProgressCountText = FormatProgressCountText(resolvedTotalSteps, resolvedTotalSteps, CompletedProgressPercent);
             ResultSummaryText = BuildBatchResultSummary(batchResult);
             CurrentStatusText = BuildCompletionStatusText(batchResult);
         }
@@ -286,9 +292,7 @@ public sealed partial class FlacConversionDialogViewModel
         }
 
         ProgressPercent = progress.ProgressPercent;
-        ProgressCountText = progress.TotalSteps > 0
-            ? $"{progress.CompletedSteps} / {progress.TotalSteps} ({progress.ProgressPercent:0}%)"
-            : string.Empty;
+        ProgressCountText = FormatProgressCountText(progress.CompletedSteps, progress.TotalSteps, progress.ProgressPercent);
         CurrentStatusText = progress.StatusText;
 
         if (progress.ItemIndex is { } idx
@@ -302,6 +306,11 @@ public sealed partial class FlacConversionDialogViewModel
                 progress.ItemDetailMessage);
         }
     }
+
+    private static string FormatProgressCountText(int completedSteps, int totalSteps, double progressPercent) =>
+        totalSteps > 0
+            ? $"{completedSteps} / {totalSteps} ({progressPercent:0}%)"
+            : string.Empty;
 
     private string BuildCompletionStatusText(FlacConversionBatchResult batchResult)
     {

@@ -187,6 +187,76 @@ public sealed class FlacConversionServiceTests : IDisposable
         Assert.Contains(savedTrack.CustomTags, t => t.Key == ReplayGainTagKeys.AlbumGain);
     }
 
+    [Theory]
+    [InlineData(false, false, 3)]
+    [InlineData(true, false, 6)]
+    [InlineData(false, true, 6)]
+    [InlineData(true, true, 9)]
+    public async Task ConvertAsync_AllOptionCombinations_ReportsMonotonicProgressReaching100Percent(
+        bool applyReplayGain,
+        bool deleteSource,
+        int expectedTotalSteps)
+    {
+        var runDir = Path.Combine(_tempDir, $"progress-{applyReplayGain}-{deleteSource}");
+        Directory.CreateDirectory(runDir);
+
+        var items = Enumerable.Range(1, 3)
+            .Select(i =>
+            {
+                var path = Path.Combine(runDir, $"{i:D2}.wav");
+                File.WriteAllBytes(path, [0x52, 0x49, 0x46, 0x46, (byte)i]);
+                return new ConvertibleMediaItem(path, MediaSourceKind.ConvertibleAudio, runDir);
+            })
+            .ToList();
+
+        var service = new FlacConversionService(
+            new FakeFfmpegProcessService(),
+            new FakeFlacTagService(),
+            new FakeReplayGainService(),
+            new FakeFileDeletionService(),
+            copyEmbeddedArtworks: static (_, _) => 0);
+
+        var reports = new List<FlacConversionProgress>();
+        var progress = new CapturingProgress<FlacConversionProgress>(reports);
+
+        var batchResult = await service.ConvertAsync(
+            items,
+            new FlacConversionOptions
+            {
+                MaxParallelism = 4,
+                ApplyReplayGain = applyReplayGain,
+                DeleteSourceAfterConversion = deleteSource
+            },
+            progress);
+
+        Assert.Equal(expectedTotalSteps, batchResult.TotalSteps);
+        Assert.NotEmpty(reports);
+
+        // CompletedSteps が一度も後退（減少）しないこと
+        var previousCompleted = 0;
+        foreach (var report in reports)
+        {
+            Assert.Equal(expectedTotalSteps, report.TotalSteps);
+            Assert.True(
+                report.CompletedSteps >= previousCompleted,
+                $"Progress regressed from {previousCompleted} to {report.CompletedSteps} in phase {report.Phase}.");
+            previousCompleted = report.CompletedSteps;
+        }
+
+        // ViewModel 側で Completed フェーズを無視しても、最終作業フェーズ自体が 100% (expectedTotalSteps) に到達すること
+        var nonCompletedReports = reports
+            .Where(r => r.Phase != FlacConversionProgressPhase.Completed)
+            .ToList();
+        Assert.NotEmpty(nonCompletedReports);
+        Assert.Equal(expectedTotalSteps, nonCompletedReports[^1].CompletedSteps);
+        Assert.Equal(100.0, nonCompletedReports[^1].ProgressPercent, precision: 6);
+
+        // 最終通知は Completed (100%) であること
+        Assert.Equal(FlacConversionProgressPhase.Completed, reports[^1].Phase);
+        Assert.Equal(expectedTotalSteps, reports[^1].CompletedSteps);
+        Assert.Equal(100.0, reports[^1].ProgressPercent, precision: 6);
+    }
+
     [Fact]
     public async Task ConvertAsync_WhenFfmpegFailsOrProducesZeroBytes_CleansUpTempAndNeverDeletesSource()
     {
@@ -242,6 +312,19 @@ public sealed class FlacConversionServiceTests : IDisposable
         var path = Path.Combine(_tempDir, fileName);
         File.WriteAllBytes(path, [0x52, 0x49, 0x46, 0x46, 0x01, 0x02, 0x03, 0x04]);
         return path;
+    }
+
+    private sealed class CapturingProgress<T>(List<T> sink) : IProgress<T>
+    {
+        private readonly object _lock = new();
+
+        public void Report(T value)
+        {
+            lock (_lock)
+            {
+                sink.Add(value);
+            }
+        }
     }
 
     private sealed class FakeFfmpegProcessService : IFfmpegProcessService
@@ -344,9 +427,18 @@ public sealed class FlacConversionServiceTests : IDisposable
             var results = new List<ReplayGainTrackResult>(tracks.Count);
             var okCount = 0;
             var failCount = 0;
+            var totalRgSteps = tracks.Count;
 
-            foreach (var t in tracks)
+            for (var i = 0; i < tracks.Count; i++)
             {
+                var t = tracks[i];
+                progress?.Report(new ReplayGainProgress(
+                    ReplayGainProgressPhase.AnalyzingTracks,
+                    i,
+                    totalRgSteps,
+                    t.FileName,
+                    $"トラック解析中 ({i + 1}/{tracks.Count}): {t.FileName}"));
+
                 if (FailFileNamePredicate?.Invoke(t.FileName) == true)
                 {
                     failCount++;
@@ -362,9 +454,23 @@ public sealed class FlacConversionServiceTests : IDisposable
                         TrackGainDb: -6.50, TrackPeak: 0.912345,
                         AlbumGainDb: -7.10, AlbumPeak: 0.950000));
                 }
+
+                progress?.Report(new ReplayGainProgress(
+                    ReplayGainProgressPhase.AnalyzingTracks,
+                    i + 1,
+                    totalRgSteps,
+                    t.FileName,
+                    $"トラック解析中 ({i + 1}/{tracks.Count}): {t.FileName}"));
             }
 
-            return Task.FromResult(new ReplayGainBatchResult(results, @"C:\ffmpeg\ffmpeg.exe", 1, okCount, failCount));
+            progress?.Report(new ReplayGainProgress(
+                ReplayGainProgressPhase.Completed,
+                totalRgSteps,
+                totalRgSteps,
+                string.Empty,
+                "計算完了"));
+
+            return Task.FromResult(new ReplayGainBatchResult(results, @"C:\ffmpeg\ffmpeg.exe", 1, okCount, failCount, TotalSteps: totalRgSteps));
         }
     }
 

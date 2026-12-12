@@ -95,6 +95,8 @@ public sealed class FlacConversionDialogViewModelTests
 
         Assert.Equal(1, harness.ConversionService.ConvertCallCount);
         Assert.True(harness.ConversionService.LastOptions!.DeleteSourceAfterConversion);
+        Assert.Equal(100.0, harness.ViewModel.ProgressPercent);
+        Assert.Equal("4 / 4 (100%)", harness.ViewModel.ProgressCountText);
         Assert.All(harness.ViewModel.Items, row =>
         {
             Assert.Equal(FlacConversionItemStatus.Converted, row.Status);
@@ -118,6 +120,30 @@ public sealed class FlacConversionDialogViewModelTests
         Assert.False(resultNoAppend!.AutoAppendEnabled);
         Assert.Empty(resultNoAppend.ConvertedFlacPathsToAppend);
         Assert.Equal(2, resultNoAppend.TotalConvertedCount);
+    }
+
+    [Theory]
+    [InlineData(false, false, "2 / 2 (100%)")]
+    [InlineData(true, false, "4 / 4 (100%)")]
+    [InlineData(true, true, "6 / 6 (100%)")]
+    public async Task StartConversionCommand_WithReplayGainAndDeletionCombinations_AlwaysCompletesAt100PercentText(
+        bool applyReplayGain,
+        bool deleteSource,
+        string expectedProgressCountText)
+    {
+        var item1 = new ConvertibleMediaItem(@"C:\Music\01.wav", MediaSourceKind.ConvertibleAudio, @"C:\Music");
+        var item2 = new ConvertibleMediaItem(@"C:\Music\02.wav", MediaSourceKind.ConvertibleAudio, @"C:\Music");
+
+        using var harness = CreateHarness(initialItems: [item1, item2]);
+        await harness.ViewModel.LoadSettingsAsync();
+
+        harness.ViewModel.ApplyReplayGain = applyReplayGain;
+        harness.ViewModel.DeleteSourceAfterConversion = deleteSource;
+
+        await harness.ViewModel.StartConversionCommand.ExecuteAsync(null);
+
+        Assert.Equal(100.0, harness.ViewModel.ProgressPercent);
+        Assert.Equal(expectedProgressCountText, harness.ViewModel.ProgressCountText);
     }
 
     private static TestHarness CreateHarness(
@@ -169,6 +195,7 @@ public sealed class FlacConversionDialogViewModelTests
         {
             ConvertCallCount++;
             LastOptions = options;
+            var totalSteps = FlacConversionRules.CalculateTotalProgressSteps(items.Count, options);
 
             var results = items.Select((item, idx) =>
             {
@@ -182,6 +209,7 @@ public sealed class FlacConversionDialogViewModelTests
                     OutputFlacPath = outPath,
                     EncodedBitsPerSample = 16,
                     EncodedSampleRateHz = 44_100,
+                    ReplayGainApplied = options.ApplyReplayGain,
                     SourceDeleted = options.DeleteSourceAfterConversion
                 };
             }).ToList();
@@ -193,7 +221,8 @@ public sealed class FlacConversionDialogViewModelTests
                 ConvertedCount: results.Count,
                 SkippedCount: 0,
                 FailedCount: 0,
-                DeletedSourceCount: deletedCount));
+                DeletedSourceCount: deletedCount,
+                TotalSteps: totalSteps));
         }
     }
 
